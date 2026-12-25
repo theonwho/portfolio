@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ralph Lauren 中国市场研究 — 胡心悦</title>
+  <meta name="description" content="Ralph Lauren 中国市场情报与上海微观样本研究" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F6F7;
+      --surface: #ECEEF0;
+      --surface-strong: #E3E6EA;
+      --ink: #121518;
+      --ink-soft: #3F464F;
+      --muted: #5A636E;
+      --tick: #A3ABB4;
+      --hairline: rgba(18, 21, 24, 0.12);
+      --hairline-soft: rgba(18, 21, 24, 0.07);
+      --signal: #D12C20;
+      --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-en: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      --font-sans: var(--font-en), var(--font-zh);
+      --gutter: clamp(20px, 4vw, 56px);
+      --max-w: 1160px;
+      --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-quiet: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    html[lang="zh-CN"] { --font-sans: "Gotham", "Montserrat", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    html[lang="en"] { --font-sans: "Gotham", "Montserrat", "Helvetica Neue", Arial, "Noto Sans SC", sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.74; overflow-x: clip; }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Descender-safe kinetic reveals */
+    .mask-line { display: block; padding-bottom: 0.22em; margin-bottom: -0.22em; clip-path: inset(-15% -5% -32% -5%); }
+    .mask-inner { display: inline-block; transform: translateY(105%); opacity: 0; transition: transform 0.8s var(--ease-arch), opacity 0.6s var(--ease-quiet); }
+    .reveal-ready .mask-inner, .is-revealed .mask-inner { transform: translateY(0); opacity: 1; }
+    .reveal-block { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease-arch), transform 0.7s var(--ease-arch); }
+    .reveal-block.is-revealed { opacity: 1; transform: translateY(0); }
+
+    /* Shared Sticky Minimal Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 60; height: 64px;
+      display: flex; align-items: center;
+      background: rgba(245, 246, 247, 0.86);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .header-inner { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .back-link { font-size: 13px; font-weight: 500; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s ease; white-space: nowrap; }
+    .back-link:hover { color: var(--ink); }
+    .header-right { display: flex; align-items: center; gap: clamp(14px, 2.6vw, 28px); font-size: 13px; white-space: nowrap; }
+    .lang-switch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+    .lang-btn { padding: 2px 4px; color: var(--muted); transition: color 0.2s ease; }
+    .lang-btn.is-active { color: var(--ink); font-weight: 600; }
+    .lang-sep { color: var(--tick); user-select: none; }
+    .pdf-nav-link { color: var(--muted); transition: color 0.2s ease; }
+    .pdf-nav-link:hover { color: var(--ink); }
+
+    /* Hero */
+    .case-hero { padding: clamp(56px, 9vw, 112px) 0 clamp(44px, 6vw, 72px); }
+    .case-index-row { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+    .signal-dot { width: 6px; height: 6px; background: var(--signal); border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .case-title { margin: 0; font-weight: 400; font-size: clamp(2rem, 4.1vw, 3.45rem); color: var(--ink); max-width: 22ch; }
+    html[lang="zh-CN"] .case-title { line-height: 1.32; }
+    html[lang="en"] .case-title { line-height: 1.24; letter-spacing: -0.025em; }
+    .case-uniform-meta { margin: 18px 0 0; font-size: 13px; color: var(--muted); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+    .case-lead { margin: 28px 0 0; max-width: 62ch; font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.78; color: var(--ink-soft); }
+
+    /* Sections */
+    .case-section { padding: clamp(52px, 7.5vw, 92px) 0; border-top: 1px solid var(--hairline-soft); }
+    .sec-kicker { font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+    .sec-title { margin: 0 0 20px; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 400; color: var(--ink); }
+    html[lang="zh-CN"] .sec-title { line-height: 1.34; }
+    html[lang="en"] .sec-title { line-height: 1.24; letter-spacing: -0.02em; }
+    .body-copy { margin: 0 0 28px; max-width: 68ch; font-size: 14.5px; line-height: 1.82; color: var(--ink-soft); }
+
+    /* Borderless tonal surfaces */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 24px 0 34px; }
+    .kpi-cell { background: var(--surface); padding: 20px 20px 18px; }
+    .kpi-val { display: block; font-size: clamp(1.45rem, 2.2vw, 1.9rem); font-weight: 500; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .kpi-lbl { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+    .kpi-src { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+    .diagram-panel { background: var(--surface); padding: clamp(22px, 3vw, 34px); margin: 24px 0 32px; }
+    .diagram-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .diagram-title { font-size: 13px; font-weight: 500; color: var(--ink); margin: 0; }
+    .diagram-note { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .diagram-svg { width: 100%; height: auto; display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .tonal-block { background: var(--surface); padding: 24px; }
+    .tonal-block h3 { margin: 0 0 10px; font-size: 15.5px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .tonal-block p { margin: 0; font-size: 13.5px; line-height: 1.76; color: var(--ink-soft); }
+    .item-code { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+
+    .hairline-col { padding-top: 18px; border-top: 1px solid var(--hairline); }
+    .hairline-col h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .hairline-col p { margin: 0; font-size: 13.5px; line-height: 1.74; color: var(--ink-soft); }
+
+    .row-list { display: flex; flex-direction: column; border-top: 1px solid var(--hairline-soft); }
+    .row-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--hairline-soft); align-items: start; }
+    .row-num { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+    .row-title { margin: 0 0 8px; font-size: 16.5px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .row-body { margin: 0; font-size: 14px; line-height: 1.78; color: var(--ink-soft); max-width: 70ch; }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    .clean-table th { font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); padding: 12px 16px 12px 0; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+    .clean-table td { padding: 18px 16px 18px 0; vertical-align: top; border-bottom: 1px solid var(--hairline-soft); color: var(--ink-soft); line-height: 1.68; }
+    .clean-table td.lead-col { color: var(--ink); font-weight: 500; min-width: 150px; }
+
+    .quote-line { margin: 0 0 14px; padding-left: 16px; border-left: 1px solid var(--ink); font-size: 14.5px; line-height: 1.76; color: var(--ink); }
+
+    .sources-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+    .sources-list a { color: var(--ink); border-bottom: 1px solid var(--hairline); word-break: break-word; transition: opacity 0.2s ease; }
+    .sources-list a:hover { opacity: 0.68; }
+
+    .case-footer { padding: 44px 0 64px; border-top: 1px solid var(--hairline-soft); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn-primary, .btn-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; font-size: 13px; font-weight: 500; transition: background 0.2s ease, color 0.2s ease; }
+    .btn-primary { background: var(--ink); color: #F5F6F7; }
+    .btn-primary:hover { background: #262B32; }
+    .btn-ghost { background: var(--surface); color: var(--ink); }
+    .btn-ghost:hover { background: var(--surface-strong); }
+    .footer-contact a { font-size: 13px; color: var(--ink); font-weight: 500; }
+    .footer-contact a:hover { opacity: 0.7; }
+
+    @media (max-width: 960px) {
+      .kpi-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .grid-4 { grid-template-columns: 1fr; }
+      .row-item { grid-template-columns: 1fr; gap: 6px; }
+      .pdf-nav-link { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .mask-inner, .reveal-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="back-link" href="./index.html#work-01" data-i18n="backLink">← 返回作品档案</a>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" id="btnZh">中文</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" id="btnEn">EN</button>
+        </div>
+        <a class="pdf-nav-link" href="https://drive.google.com/file/d/1iFbXOeNn4spJY6Kka6dtysDd581xj6Jw/view?usp=drivesdk" target="_blank" rel="noopener" data-i18n="rawPdf">原始 PDF ↗</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="case-hero">
+      <div class="container">
+        <div class="case-index-row"><span class="signal-dot" aria-hidden="true"></span><span>01</span></div>
+        <h1 class="case-title" id="heroTitle"><span class="mask-line"><span class="mask-inner" data-i18n="title">Ralph Lauren 中国市场研究</span></span></h1>
+        <p class="case-uniform-meta" data-i18n="meta">2026.10 · 独立策划 · 市场情报</p>
+        <p class="case-lead" data-i18n="lead"></p>
+      </div>
+    </section>
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">01</div>
+        <h2 class="sec-title" data-i18n="s1Title"></h2>
+        <p class="body-copy" data-i18n="s1Body"></p>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="diagram-panel">
+          <div class="diagram-head">
+            <h3 class="diagram-title" data-i18n="chartTitle"></h3>
+            <p class="diagram-note" data-i18n="chartNote"></p>
+          </div>
+          <div id="growthChart"></div>
+        </div>
+        <div class="grid-3" id="timelineGrid" style="margin-bottom:36px;"></div>
+        <div class="table-wrap"><table class="clean-table" id="compTable"></table></div>
+      </div>
+    </section>
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">02</div>
+        <h2 class="sec-title" data-i18n="s2Title"></h2>
+        <p class="body-copy" data-i18n="s2Body"></p>
+        <div class="grid-2" id="shiftGrid" style="margin-bottom:32px;"></div>
+        <div class="grid-3" id="frictionGrid"></div>
+      </div>
+    </section>
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">03</div>
+        <h2 class="sec-title" data-i18n="s3Title"></h2>
+        <p class="body-copy" data-i18n="s3Body"></p>
+        <div class="diagram-panel">
+          <div class="diagram-head">
+            <h3 class="diagram-title" data-i18n="matrixTitle"></h3>
+            <p class="diagram-note" data-i18n="matrixNote"></p>
+          </div>
+          <div id="cohortSvg"></div>
+        </div>
+        <div id="cohortList" class="row-list"></div>
+      </div>
+    </section>
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">04</div>
+        <h2 class="sec-title" data-i18n="s4Title"></h2>
+        <div id="strategyList" class="row-list"></div>
+      </div>
+    </section>
+</main>
+  <footer class="case-footer">
+    <div class="container footer-inner">
+      <div class="footer-actions">
+        <a class="btn-primary" href="./index.html#work-01" data-i18n="backLink">← 返回作品档案</a>
+        <a class="btn-ghost" href="https://drive.google.com/file/d/1iFbXOeNn4spJY6Kka6dtysDd581xj6Jw/view?usp=drivesdk" target="_blank" rel="noopener" data-i18n="downloadPdf">查看原始 PDF ↗</a>
+      </div>
+      <div class="footer-contact"><a href="mailto:theonwho@outlook.com">theonwho@outlook.com</a></div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      "use strict";
+      
+const D = {
+  zh: {
+    pageTitle: "Ralph Lauren 中国市场研究 — 胡心悦",
+    backLink: "← 返回作品档案", rawPdf: "原始 PDF ↗", downloadPdf: "查看原始 PDF ↗",
+    title: "Ralph Lauren 中国市场研究",
+    meta: "2026.10 · 独立策划 · 市场情报",
+    lead: "结合 FY26–FY27 公开财报与上海都市女性微观样本，观察 Ralph Lauren 如何从单一“老钱风”标签转向全场景生活方式。",
+    s1Title: "宏观市场情报：FY26–FY27 拐点",
+    s1Body: "2025 至 2026 年间，国内个人奢侈品大盘承压分化，Ralph Lauren 净营收首次突破 81 亿美元（报告口径 +15%，固定汇率 +12%），亚洲市场同比增长 23% 至 21 亿美元。中国市场是主要增量：FY26 Q4 借农历新年同比大涨超 50%，FY27 Q1 保持约 40% 增速，女装与手袋增速均超 20%。",
+    chartTitle: "公开财报增速对照（同比）", chartNote: "仅列示原始 PDF 引用的披露数据",
+    s2Title: "一线女性心智解码", s2Body: "增长不仅来自“老钱风”标签热度，也源于一线城市女性在波动周期中的消费转向。",
+    s3Title: "上海都市女性三阶微观样本", s3Body: "以上海 25–32 岁、处于轻奢至准高净值区间的都市女性为样本模型，拆解三个接触节点与转化卡点。",
+    matrixTitle: "接触链路与跃迁卡点", matrixNote: "Case A → Case B → Case C",
+    s4Title: "CMIX 策略建议",
+    compHeaders: ["品牌", "中国市场核心定位（2025–2026）", "增长引擎与客群", "面临的竞争张力"],
+    diagLbl: "流失诊断", oppLbl: "体验机会",
+    kpis: [
+      { val: ">$8.1B", lbl: "FY26 全球净营收（报告 +15%，固定汇率 +12%）", src: "Just Style" },
+      { val: "$2.1B", lbl: "FY26 亚洲市场营收（同比 +23%）", src: "Just Style" },
+      { val: ">+50%", lbl: "中国区 Q4 FY26 同比增幅", src: "Kalkine" },
+      { val: "~+40%", lbl: "中国区 Q1 FY27（女装与手袋 >+20%）", src: "观察者网 2026.08" }
+    ],
+    bars: [
+      { l: "FY26 全球（固定汇率）", v: 12, t: "+12%" },
+      { l: "FY26 全球（报告口径）", v: 15, t: "+15%" },
+      { l: "中国女装与手袋", v: 20, t: "+20%+" },
+      { l: "FY26 亚洲市场", v: 23, t: "+23%" },
+      { l: "中国区 Q1 FY27", v: 40, t: "~+40%" },
+      { l: "Miu Miu 前三财季零售", v: 41, t: "+41%", m: true },
+      { l: "中国区 Q4 FY26", v: 50, t: ">+50%", dot: true }
+    ],
+    timeline: [
+      { d: "2024.12", t: "在上海举办 HBO 纪录片 Very Ralph 中国首映。" },
+      { d: "2025.04", t: "落地上海大秀，强化城市级时装叙事（Jing Daily）。" },
+      { d: "2025.09", t: "成都 IFS 引入 Ralph's Coffee，联动太古里 Double RL 与 Ralph's Bar。" }
+    ],
+    comps: [
+      ["Ralph Lauren", "阶梯式美式经典与全场景生活方式", "中国 +40%–50%；女装与手袋 +20%+", "“老钱风”标签进入审美疲劳期"],
+      ["Miu Miu", "反叛知识分子少女感与社媒造势", "前三财季零售 +41%；强女性社群", "挤压 Polo Play 手袋的市场声量"],
+      ["Loro Piana / Lemaire", "面料克制感与小众智性美学", "去 Logo 高净值成熟客群", "抬高基础款向上升级的剪裁门槛"]
+    ],
+    shifts: [
+      { h: "从“向外炫耀”转向“向内稳态”", p: "高价 Logo 消费退潮后，一线女性更看重体面、松弛、耐穿。绞花毛衣与牛津纺衬衫提供低决策成本的选择。" },
+      { h: "文化资产的性别再诠释", p: "随女装与 Polo Play 手袋发力，年轻女性主动挪用常春藤语境，重塑兼顾职场与周末的独立形象。" }
+    ],
+    frictions: [
+      { n: "01", h: "“标配化”审美疲劳", p: "高频撞衫让“老钱风”滑向“打工人制服”，高审美客群易转向小众品牌。" },
+      { n: "02", h: "子品牌认知断层", p: "多数消费者止步 ¥1,500–2,500 Polo 基础款，对 Collection 与 Double RL 感知弱。" },
+      { n: "03", h: "咖啡流量与零售割裂", p: "Ralph's Coffee 带来曝光，但缺少过渡动线，容易停留在拍照打卡。" }
+    ],
+    nodes: [
+      { c: "CASE A", h: "单品入门客", s: "绞花毛衣 / 衬衫", g: "撞衫分流" },
+      { c: "CASE B", h: "空间打卡客", s: "Ralph's Coffee / 纪录片", g: "进店门槛" },
+      { c: "CASE C", h: "进阶高净值客", s: "Collection / 静奢竞品", g: "剪裁认知" }
+    ],
+    cohorts: [
+      { c: "CASE A", h: "单品入门客（首购绞花毛衣 / 衬衫）", q: "“经典不出错，通勤周末都能穿，但今年办公室已经撞了三次衫，不想再买同款基础色。”", d: "复购集中在爆品，容易被平替或竞品基础款分流。", o: "转向季节性叠穿与面料故事（亚麻、羊绒混纺、低饱和非标色）。" },
+      { c: "CASE B", h: "空间打卡客（Ralph's Coffee / 纪录片受众）", q: "“很喜欢 Very Ralph 和咖啡馆的电影氛围，但进主店试穿正价女装还是觉得有距离感。”", d: "品牌好感度高，但缺少向成衣与手袋过渡的轻门槛。", o: "以 Polo Play 手袋、丝巾或城市限定周边连接空间与衣橱。" },
+      { c: "CASE C", h: "进阶高净值客（考虑 Collection / 竞品）", q: "“想要更克制、有剪裁感和文化厚度的高端女装，不一定非要显眼 Logo。”", d: "定位仍偏学院休闲，尚未建立高端剪裁认知。", o: "强化静奢工艺叙事与艺术 / 影像主题小型沙龙。" }
+    ],
+    strategies: [
+      { n: "01", h: "追踪“主体性长青感”", p: "社媒聆听跳出“老钱风”热词，重点监测一线女性关于情绪稳定、松弛剪裁与多场景复用的定性反馈。" },
+      { n: "02", h: "量化“从咖啡到衣橱”转化", p: "将 Ralph's Coffee、Double RL 与放映活动纳入可追踪触点，监控跨店到访率、停留时长与入门手袋转化。" },
+      { n: "03", h: "用微纪实视觉替代高频明星同款", p: "在高端女装与季节系列推广中减少同质化种草，聚焦独立女性主角、面料工艺与真实生活空间。" }
+    ]
+  },
+  en: {
+    pageTitle: "Ralph Lauren China Market Study — Hu Xinyue",
+    backLink: "← Back to archive", rawPdf: "Original PDF ↗", downloadPdf: "Original PDF ↗",
+    title: "Ralph Lauren China Market Study",
+    meta: "2026.10 · Independent Project · Market Intelligence",
+    lead: "Pairs FY26–FY27 public earnings with a Shanghai micro-cohort model to examine how Ralph Lauren moves past a single 'Old Money' label.",
+    s1Title: "Macro Intelligence: FY26–FY27 Inflection",
+    s1Body: "Despite pressure across China's luxury market in 2025–2026, Ralph Lauren crossed $8.1B in FY26 net revenue (+15% reported, +12% CC) with Asia up 23% to $2.1B. China led the surge: Q4 FY26 grew over 50% YoY, Q1 FY27 held near 40%, and womenswear and handbags stayed above 20%.",
+    chartTitle: "Reported Growth Comparison (YoY)", chartNote: "Figures drawn strictly from sources cited in the PDF",
+    s2Title: "Cultural Decoding", s2Body: "Momentum stems less from passing trend labels than from a shift in what urban women want clothes to deliver.",
+    s3Title: "Shanghai Micro-Cohort Model", s3Body: "Examines three touchpoints among urban women aged 25–32 in the accessible-luxury to upper-affluent tier.",
+    matrixTitle: "Touchpoint Chain & Friction Points", matrixNote: "Case A → Case B → Case C",
+    s4Title: "CMIX Recommendations",
+    compHeaders: ["Brand", "Core China Positioning", "Growth Engine & Audience", "Competitive Tension"],
+    diagLbl: "Friction", oppLbl: "Opportunity",
+    kpis: [
+      { val: ">$8.1B", lbl: "FY26 net revenue (+15% reported, +12% CC)", src: "Just Style" },
+      { val: "$2.1B", lbl: "FY26 Asia revenue (+23% YoY)", src: "Just Style" },
+      { val: ">+50%", lbl: "China Q4 FY26 YoY", src: "Kalkine" },
+      { val: "~+40%", lbl: "China Q1 FY27 (women & bags >+20%)", src: "Guancha, Aug 2026" }
+    ],
+    bars: [
+      { l: "FY26 Global (CC)", v: 12, t: "+12%" },
+      { l: "FY26 Global (Reported)", v: 15, t: "+15%" },
+      { l: "China Women & Bags", v: 20, t: "+20%+" },
+      { l: "FY26 Asia", v: 23, t: "+23%" },
+      { l: "China Q1 FY27", v: 40, t: "~+40%" },
+      { l: "Miu Miu 3Q Retail", v: 41, t: "+41%", m: true },
+      { l: "China Q4 FY26", v: 50, t: ">+50%", dot: true }
+    ],
+    timeline: [
+      { d: "2024.12", t: "China premiere of Very Ralph documentary in Shanghai." },
+      { d: "2025.04", t: "Shanghai runway show anchoring local fashion narrative (Jing Daily)." },
+      { d: "2025.09", t: "Ralph's Coffee opens in Chengdu IFS alongside Double RL and Ralph's Bar." }
+    ],
+    comps: [
+      ["Ralph Lauren", "Tiered American classics and full lifestyle universe", "China +40%–50%; women & bags +20%+", "'Old Money' label wearing thin"],
+      ["Miu Miu", "Rebellious intellectual youth and social buzz", "3Q retail +41%; strong female community", "Crowds Polo Play handbag share of voice"],
+      ["Loro Piana / Lemaire", "Restrained fabrics and quiet minimalism", "Logo-free affluent buyers", "Raises tailoring bar for trade-ups"]
+    ],
+    shifts: [
+      { h: "From outward display to steadiness", p: "As logo hype fades, urban women favor composed, relaxed, lasting pieces like cable-knits and Oxford shirts." },
+      { h: "Gendered reinterpretation", p: "With womenswear and Polo Play expanding, younger women borrow Ivy codes for work-to-weekend polish." }
+    ],
+    frictions: [
+      { n: "01", h: "Uniform fatigue", p: "Frequent duplicate outfits push style-sensitive buyers toward niche labels." },
+      { n: "02", h: "Sub-brand gap", p: "Many stop at ¥1,500–2,500 Polo basics with little awareness of Collection or Double RL." },
+      { n: "03", h: "Cafe-to-retail gap", p: "Ralph's Coffee drives visits that often end at a photo instead of a try-on." }
+    ],
+    nodes: [
+      { c: "CASE A", h: "Entry Buyer", s: "Cable-knit / Shirt", g: "Duplicate wear" },
+      { c: "CASE B", h: "Space Visitor", s: "Ralph's Coffee / Film", g: "Store distance" },
+      { c: "CASE C", h: "Trade-Up Client", s: "Collection / Rivals", g: "Tailoring gap" }
+    ],
+    cohorts: [
+      { c: "CASE A", h: "Entry Item Buyer", q: "“Classic and easy for both work and weekends, but three people in my office wore the same shirt this year, so I don't want another basic color.”", d: "Repeat demand clusters around staples exposed to lookalikes.", o: "Shift toward seasonal layering and fabric stories (linen, cashmere blends, muted shades)." },
+      { c: "CASE B", h: "Space & Culture Visitor", q: "“I love Very Ralph and the film-like atmosphere of the cafe, yet stepping into the main store to try full-price womenswear still feels distant.”", d: "High warmth without a light bridge into bags or apparel.", o: "Use Polo Play handbags, scarves, or city cafe editions as stepping stones." },
+      { c: "CASE C", h: "High-Value Trade-Up Client", q: "“I want quieter womenswear with sharp tailoring and cultural weight, not necessarily a visible logo.”", d: "Perceived as casual prep rather than top-tier tailoring.", o: "Elevate craft narratives and small private art or film salons." }
+    ],
+    strategies: [
+      { n: "01", h: "Track Self-Authored Longevity", p: "Shift social listening from fading 'Old Money' tags to qualitative mentions of steadiness, relaxed cut, and versatility." },
+      { n: "02", h: "Measure Coffee-to-Closet conversion", p: "Treat cafes, Double RL, and screenings as trackable CMIX touchpoints across Shanghai and Chengdu." },
+      { n: "03", h: "Favor micro-documentary visuals", p: "Replace repetitive celebrity seeding with cinematic stories centered on women, craft, and real spaces." }
+    ]
+  }
+};
+let lang = "zh";
+function renderBars(bars) {
+  const w = 700, padL = 180, maxW = 420, rh = 36, pt = 8;
+  const h = pt + bars.length * rh + 12;
+  return `<svg class="diagram-svg" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">${bars.map((b,i)=>{
+    const y = pt + i*rh, bw = Math.round((b.v/56)*maxW), fill = b.m ? "#9AA2AB" : "#121518";
+    const dot = b.dot ? `<circle cx="${padL+bw}" cy="${y+13}" r="4" fill="#D12C20"/>` : "";
+    return `<g><text x="${padL-14}" y="${y+17}" text-anchor="end" font-family="Gotham,Montserrat,Noto Sans SC,sans-serif" font-size="12" fill="#3F464F">${b.l}</text>
+      <rect x="${padL}" y="${y+6}" width="${maxW}" height="14" fill="#E3E6EA"/>
+      <rect x="${padL}" y="${y+6}" width="${bw}" height="14" fill="${fill}"/>${dot}
+      <text x="${padL+bw+10}" y="${y+17}" font-family="Gotham,Montserrat,sans-serif" font-size="12" font-weight="500" fill="${b.m?'#5A636E':'#121518'}">${b.t}</text></g>`;
+  }).join("")}</svg>`;
+}
+function renderNodes(nodes) {
+  const bw = 224, gap = 54, w = 780, h = 136;
+  return `<svg class="diagram-svg" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">${nodes.map((n,i)=>{
+    const x = i*(bw+gap);
+    const arrow = i<2 ? `<line x1="${x+bw+10}" y1="68" x2="${x+bw+gap-10}" y2="68" stroke="#121518" stroke-opacity="0.28" stroke-width="1"/>` : "";
+    const dot = i===2 ? `<circle cx="${bw-18}" cy="22" r="3.5" fill="#D12C20"/>` : "";
+    return `<g transform="translate(${x},10)"><rect width="${bw}" height="114" fill="#F5F6F7"/>${dot}
+      <text x="18" y="30" font-family="Gotham,Montserrat,sans-serif" font-size="10.5" font-weight="500" fill="#5A636E">${n.c}</text>
+      <text x="18" y="56" font-family="Gotham,Montserrat,Noto Sans SC,sans-serif" font-size="15" font-weight="500" fill="#121518">${n.h}</text>
+      <text x="18" y="79" font-family="Gotham,Montserrat,Noto Sans SC,sans-serif" font-size="11.5" fill="#5A636E">${n.s}</text>
+      <text x="18" y="99" font-family="Gotham,Montserrat,Noto Sans SC,sans-serif" font-size="11" fill="#121518">${n.g}</text></g>${arrow}`;
+  }).join("")}</svg>`;
+}
+function render() {
+  const d = D[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = d.pageTitle;
+  document.querySelectorAll("[data-i18n]").forEach((el)=>{ const k = el.getAttribute("data-i18n"); if (d[k]!==undefined) el.textContent = d[k]; });
+  document.getElementById("btnZh").classList.toggle("is-active", lang==="zh");
+  document.getElementById("btnEn").classList.toggle("is-active", lang==="en");
+  document.getElementById("kpiGrid").innerHTML = d.kpis.map(k=>`<div class="kpi-cell"><span class="kpi-val">${k.val}</span><span class="kpi-lbl">${k.lbl}</span><span class="kpi-src">${k.src}</span></div>`).join("");
+  document.getElementById("growthChart").innerHTML = renderBars(d.bars);
+  document.getElementById("timelineGrid").innerHTML = d.timeline.map(t=>`<div class="hairline-col"><div class="item-code">${t.d}</div><p>${t.t}</p></div>`).join("");
+  document.getElementById("compTable").innerHTML = `<thead><tr>${d.compHeaders.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${d.comps.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===0?'lead-col':''}">${c}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  document.getElementById("shiftGrid").innerHTML = d.shifts.map(s=>`<div class="tonal-block"><h3>${s.h}</h3><p>${s.p}</p></div>`).join("");
+  document.getElementById("frictionGrid").innerHTML = d.frictions.map(f=>`<div class="hairline-col"><div class="item-code">${f.n}</div><h3>${f.h}</h3><p>${f.p}</p></div>`).join("");
+  document.getElementById("cohortSvg").innerHTML = renderNodes(d.nodes);
+  document.getElementById("cohortList").innerHTML = d.cohorts.map(c=>`<article class="row-item"><div class="row-num">${c.c}</div><div><h3 class="row-title">${c.h}</h3><p class="quote-line">${c.q}</p><div class="grid-2"><div><div class="item-code">${d.diagLbl}</div><p class="row-body">${c.d}</p></div><div><div class="item-code">${d.oppLbl}</div><p class="row-body">${c.o}</p></div></div></div></article>`).join("");
+  document.getElementById("strategyList").innerHTML = d.strategies.map(s=>`<article class="row-item"><div class="row-num">${s.n}</div><div><h3 class="row-title">${s.h}</h3><p class="row-body">${s.p}</p></div></article>`).join("");
+}
+document.getElementById("btnZh").addEventListener("click",()=>{ if(lang!=="zh"){lang="zh";render();} });
+document.getElementById("btnEn").addEventListener("click",()=>{ if(lang!=="en"){lang="en";render();} });
+render();
+
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.requestAnimationFrame(() => {
+        const ht = document.getElementById("heroTitle");
+        if (ht) ht.classList.add("reveal-ready");
+      });
+      if ("IntersectionObserver" in window && !prefersReduced) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add("is-revealed"); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+        document.querySelectorAll(".reveal-block").forEach((el) => io.observe(el));
+      } else {
+        document.querySelectorAll(".reveal-block").forEach((el) => el.classList.add("is-revealed"));
+      }
+    })();
+  </script>
+</body>
+</html>

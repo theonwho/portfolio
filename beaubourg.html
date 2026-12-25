@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beaubourg：每日影院提案 — 作品档案</title>
+  <meta name="description" content="Beaubourg Editions 新产品开发提案：光学醋酸胶片书签礼盒、经折装水墨电影画册与多平面光影画盒。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F6F7;
+      --surface: #ECEEF0;
+      --surface-strong: #E3E6EA;
+      --ink: #121518;
+      --ink-soft: #3F464F;
+      --muted: #5A636E;
+      --tick: #A3ABB4;
+      --hairline: rgba(18, 21, 24, 0.12);
+      --hairline-soft: rgba(18, 21, 24, 0.07);
+      --signal: #D12C20;
+      --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-en: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      --font-sans: var(--font-en), var(--font-zh);
+      --gutter: clamp(20px, 4vw, 56px);
+      --max-w: 1160px;
+      --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-quiet: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    html[lang="zh-CN"] { --font-sans: "Gotham", "Montserrat", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    html[lang="en"] { --font-sans: "Gotham", "Montserrat", "Helvetica Neue", Arial, "Noto Sans SC", sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.74; overflow-x: clip; }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Descender-safe kinetic reveals */
+    .mask-line { display: block; padding-bottom: 0.22em; margin-bottom: -0.22em; clip-path: inset(-15% -5% -32% -5%); }
+    .mask-inner { display: inline-block; transform: translateY(105%); opacity: 0; transition: transform 0.8s var(--ease-arch), opacity 0.6s var(--ease-quiet); }
+    .reveal-ready .mask-inner, .is-revealed .mask-inner { transform: translateY(0); opacity: 1; }
+    .reveal-block { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease-arch), transform 0.7s var(--ease-arch); }
+    .reveal-block.is-revealed { opacity: 1; transform: translateY(0); }
+
+    /* Shared Sticky Minimal Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 60; height: 64px;
+      display: flex; align-items: center;
+      background: rgba(245, 246, 247, 0.86);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .header-inner { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .back-link { font-size: 13px; font-weight: 500; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s ease; white-space: nowrap; }
+    .back-link:hover { color: var(--ink); }
+    .header-right { display: flex; align-items: center; gap: clamp(14px, 2.6vw, 28px); font-size: 13px; white-space: nowrap; }
+    .lang-switch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+    .lang-btn { padding: 2px 4px; color: var(--muted); transition: color 0.2s ease; }
+    .lang-btn.is-active { color: var(--ink); font-weight: 600; }
+    .lang-sep { color: var(--tick); user-select: none; }
+    .pdf-nav-link { color: var(--muted); transition: color 0.2s ease; }
+    .pdf-nav-link:hover { color: var(--ink); }
+
+    /* Hero */
+    .case-hero { padding: clamp(56px, 9vw, 112px) 0 clamp(44px, 6vw, 72px); }
+    .case-index-row { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+    .signal-dot { width: 6px; height: 6px; background: var(--signal); border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .case-title { margin: 0; font-weight: 400; font-size: clamp(2rem, 4.1vw, 3.45rem); color: var(--ink); max-width: 22ch; }
+    html[lang="zh-CN"] .case-title { line-height: 1.32; }
+    html[lang="en"] .case-title { line-height: 1.24; letter-spacing: -0.025em; }
+    .case-uniform-meta { margin: 18px 0 0; font-size: 13px; color: var(--muted); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+    .case-lead { margin: 28px 0 0; max-width: 62ch; font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.78; color: var(--ink-soft); }
+
+    /* Sections */
+    .case-section { padding: clamp(52px, 7.5vw, 92px) 0; border-top: 1px solid var(--hairline-soft); }
+    .sec-kicker { font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+    .sec-title { margin: 0 0 20px; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 400; color: var(--ink); }
+    html[lang="zh-CN"] .sec-title { line-height: 1.34; }
+    html[lang="en"] .sec-title { line-height: 1.24; letter-spacing: -0.02em; }
+    .body-copy { margin: 0 0 28px; max-width: 68ch; font-size: 14.5px; line-height: 1.82; color: var(--ink-soft); }
+
+    /* Borderless tonal surfaces */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 24px 0 34px; }
+    .kpi-cell { background: var(--surface); padding: 20px 20px 18px; }
+    .kpi-val { display: block; font-size: clamp(1.45rem, 2.2vw, 1.9rem); font-weight: 500; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .kpi-lbl { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+    .kpi-src { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+    .diagram-panel { background: var(--surface); padding: clamp(22px, 3vw, 34px); margin: 24px 0 32px; }
+    .diagram-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .diagram-title { font-size: 13px; font-weight: 500; color: var(--ink); margin: 0; }
+    .diagram-note { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .diagram-svg { width: 100%; height: auto; display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .tonal-block { background: var(--surface); padding: 24px; }
+    .tonal-block h3 { margin: 0 0 10px; font-size: 15.5px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .tonal-block p { margin: 0; font-size: 13.5px; line-height: 1.76; color: var(--ink-soft); }
+    .item-code { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+
+    .hairline-col { padding-top: 18px; border-top: 1px solid var(--hairline); }
+    .hairline-col h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .hairline-col p { margin: 0; font-size: 13.5px; line-height: 1.74; color: var(--ink-soft); }
+
+    .row-list { display: flex; flex-direction: column; border-top: 1px solid var(--hairline-soft); }
+    .row-item { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--hairline-soft); align-items: start; }
+    .row-num { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+    .row-title { margin: 0 0 8px; font-size: 16.5px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .row-body { margin: 0; font-size: 14px; line-height: 1.78; color: var(--ink-soft); max-width: 70ch; }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    .clean-table th { font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); padding: 12px 16px 12px 0; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+    .clean-table td { padding: 18px 16px 18px 0; vertical-align: top; border-bottom: 1px solid var(--hairline-soft); color: var(--ink-soft); line-height: 1.68; }
+    .clean-table td.lead-col { color: var(--ink); font-weight: 500; min-width: 150px; }
+
+    .quote-line { margin: 0 0 14px; padding-left: 16px; border-left: 1px solid var(--ink); font-size: 14.5px; line-height: 1.76; color: var(--ink); }
+
+    .sources-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+    .sources-list a { color: var(--ink); border-bottom: 1px solid var(--hairline); word-break: break-word; transition: opacity 0.2s ease; }
+    .sources-list a:hover { opacity: 0.68; }
+
+    .case-footer { padding: 44px 0 64px; border-top: 1px solid var(--hairline-soft); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn-primary, .btn-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; font-size: 13px; font-weight: 500; transition: background 0.2s ease, color 0.2s ease; }
+    .btn-primary { background: var(--ink); color: #F5F6F7; }
+    .btn-primary:hover { background: #262B32; }
+    .btn-ghost { background: var(--surface); color: var(--ink); }
+    .btn-ghost:hover { background: var(--surface-strong); }
+    .footer-contact a { font-size: 13px; color: var(--ink); font-weight: 500; }
+    .footer-contact a:hover { opacity: 0.7; }
+
+    @media (max-width: 960px) {
+      .kpi-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .grid-4 { grid-template-columns: 1fr; }
+      .row-item { grid-template-columns: 1fr; gap: 6px; }
+      .pdf-nav-link { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .mask-inner, .reveal-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+    /* Borderless 9:16 gallery plates (Disney) */
+    .plate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 20px;
+      margin: 28px 0 12px;
+    }
+    .plate-card {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .plate-frame {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .plate-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s var(--ease-arch);
+    }
+    .plate-card:hover .plate-frame img {
+      transform: scale(1.018);
+    }
+    .plate-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      padding-top: 4px;
+      border-top: 1px solid var(--hairline-soft);
+    }
+    .plate-quote {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    .manifesto-band {
+      background: var(--surface);
+      padding: clamp(32px, 5vw, 56px);
+      margin-top: 12px;
+    }
+    .manifesto-band p {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+    }
+    .manifesto-band .sub {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    @media (max-width: 960px) {
+      .plate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .plate-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="back-link" href="./index.html#work-03" data-i18n="backLink">← 返回作品档案</a>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" id="btnZh">中文</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" id="btnEn">EN</button>
+        </div>
+        <a class="pdf-nav-link" href="https://drive.google.com/file/d/1knLm_2vK3Tx-c71iQufKI2nQ0agIz5MK/view?usp=drivesdk" target="_blank" rel="noopener" data-i18n="rawPdf">原始 PDF ↗</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="case-hero">
+      <div class="container">
+        <div class="case-index-row"><span class="signal-dot" aria-hidden="true"></span><span>03</span></div>
+        <h1 class="case-title" id="heroTitle"><span class="mask-line"><span class="mask-inner" data-i18n="title">Beaubourg：每日影院提案</span></span></h1>
+        <p class="case-uniform-meta" data-i18n="meta">2026.06 · 独立策划 · 品牌提案</p>
+        <p class="case-lead" data-i18n="lead"></p>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">01</div>
+        <h2 class="sec-title" data-i18n="s1Title"></h2>
+        <p class="body-copy" data-i18n="s1Body"></p>
+        <div class="kpi-grid" id="bbKpis"></div>
+        <div class="grid-3" id="bbAudience"></div>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">02</div>
+        <h2 class="sec-title" data-i18n="s2Title"></h2>
+        <p class="body-copy" data-i18n="s2Body"></p>
+        <div class="diagram-panel">
+          <div class="diagram-head">
+            <h3 class="diagram-title" data-i18n="diagATitle"></h3>
+            <p class="diagram-note" data-i18n="diagANote"></p>
+          </div>
+          <svg class="diagram-svg" viewBox="0 0 920 190" role="img" aria-label="Frame-by-frame cut-in optical bookmark schematic">
+            <rect x="0" y="0" width="920" height="190" fill="#ECEEF0" />
+            <!-- 4 consecutive Cut-in frames on acetate strip -->
+            <rect x="44" y="34" width="166" height="106" fill="#121518" />
+            <rect x="52" y="42" width="150" height="90" fill="#D8DCE1" />
+            <rect x="234" y="34" width="166" height="106" fill="#121518" />
+            <rect x="242" y="42" width="150" height="90" fill="#C9D0D7" />
+            <rect x="424" y="34" width="166" height="106" fill="#121518" />
+            <rect x="432" y="42" width="150" height="90" fill="#B6BEC7" />
+            <rect x="614" y="34" width="166" height="106" fill="#121518" />
+            <rect x="622" y="42" width="150" height="90" fill="#9FA8B2" />
+            <!-- Light beam projection -->
+            <polygon points="780,62 886,34 886,142 780,114" fill="#F5F6F7" opacity="0.9" />
+            <circle cx="852" cy="88" r="3" fill="#D12C20" />
+            <text x="127" y="92" text-anchor="middle" fill="#121518" font-size="11" font-family="Montserrat, sans-serif">01 WINDOW</text>
+            <text x="317" y="92" text-anchor="middle" fill="#121518" font-size="11" font-family="Montserrat, sans-serif">02 CURTAIN</text>
+            <text x="507" y="92" text-anchor="middle" fill="#121518" font-size="11" font-family="Montserrat, sans-serif">03 STILL LIFE</text>
+            <text x="697" y="92" text-anchor="middle" fill="#121518" font-size="11" font-family="Montserrat, sans-serif">04 SILHOUETTE</text>
+            <text x="836" y="162" text-anchor="middle" fill="#5A636E" font-size="10.5" font-family="Montserrat, sans-serif">DAYLIGHT PROJECTION</text>
+            <text x="44" y="164" fill="#5A636E" font-size="10.5" font-family="Montserrat, sans-serif">35mm acetate strip · white-ink backing · ¥168–¥218 archival gift box (3 bookmarks + bilingual artist card)</text>
+          </svg>
+        </div>
+        <div class="grid-3" id="bbLineA"></div>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">03</div>
+        <h2 class="sec-title" data-i18n="s3Title"></h2>
+        <p class="body-copy" data-i18n="s3Body"></p>
+        <div class="diagram-panel">
+          <div class="diagram-head">
+            <h3 class="diagram-title" data-i18n="diagBTitle"></h3>
+            <p class="diagram-note" data-i18n="diagBNote"></p>
+          </div>
+          <svg class="diagram-svg" viewBox="0 0 920 220" role="img" aria-label="Accordion scroll viewfinder and multiplane lightbox schematic">
+            <rect x="0" y="0" width="920" height="220" fill="#ECEEF0" />
+            <!-- Left: B1 Accordion Scroll (1.2m) + Viewfinder Slider -->
+            <text x="40" y="34" fill="#121518" font-size="11" font-weight="600" font-family="Montserrat, sans-serif">B1 / 1.2M ACCORDION SCROLL + VIEWFINDER SLIDER</text>
+            <polygon points="40,68 122,56 122,158 40,146" fill="#F5F6F7" stroke="#A3ABB4" stroke-width="0.75" />
+            <polygon points="122,56 204,68 204,146 122,158" fill="#E3E6EA" stroke="#A3ABB4" stroke-width="0.75" />
+            <polygon points="204,68 286,56 286,158 204,146" fill="#F5F6F7" stroke="#A3ABB4" stroke-width="0.75" />
+            <polygon points="286,56 368,68 368,146 286,158" fill="#E3E6EA" stroke="#A3ABB4" stroke-width="0.75" />
+            <polygon points="368,68 450,56 450,158 368,146" fill="#F5F6F7" stroke="#A3ABB4" stroke-width="0.75" />
+            <!-- Sliding viewfinder -->
+            <rect x="176" y="48" width="96" height="118" fill="none" stroke="#121518" stroke-width="3" />
+            <circle cx="224" cy="48" r="2.8" fill="#D12C20" />
+            <text x="224" y="184" text-anchor="middle" fill="#5A636E" font-size="10.5" font-family="Montserrat, sans-serif">Move right → left · Tracking shot effect (¥298–¥388)</text>
+            <!-- Divider -->
+            <line x1="490" y1="30" x2="490" y2="196" stroke="#121518" stroke-opacity="0.12" stroke-width="1" />
+            <!-- Right: B2 Multiplane Lightbox -->
+            <text x="530" y="34" fill="#121518" font-size="11" font-weight="600" font-family="Montserrat, sans-serif">B2 / MULTIPLANE LIGHTBOX (2700K–3000K)</text>
+            <rect x="530" y="58" width="350" height="104" fill="#121518" />
+            <rect x="556" y="72" width="12" height="76" fill="#F5F6F7" opacity="0.95" />
+            <rect x="614" y="72" width="12" height="76" fill="#E3E6EA" opacity="0.88" />
+            <rect x="672" y="72" width="12" height="76" fill="#CFD4DA" opacity="0.82" />
+            <rect x="730" y="72" width="12" height="76" fill="#A3ABB4" opacity="0.78" />
+            <!-- Warm light source -->
+            <rect x="832" y="74" width="22" height="72" fill="#F5F6F7" />
+            <circle cx="843" cy="110" r="3" fill="#D12C20" />
+            <text x="562" y="184" text-anchor="middle" fill="#5A636E" font-size="10" font-family="Montserrat, sans-serif">L1 FG</text>
+            <text x="620" y="184" text-anchor="middle" fill="#5A636E" font-size="10" font-family="Montserrat, sans-serif">L2 MID</text>
+            <text x="678" y="184" text-anchor="middle" fill="#5A636E" font-size="10" font-family="Montserrat, sans-serif">L3 BG</text>
+            <text x="736" y="184" text-anchor="middle" fill="#5A636E" font-size="10" font-family="Montserrat, sans-serif">L4 INK</text>
+            <text x="843" y="184" text-anchor="middle" fill="#5A636E" font-size="10" font-family="Montserrat, sans-serif">LED</text>
+          </svg>
+        </div>
+        <div class="grid-2" id="bbLineB"></div>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">04</div>
+        <h2 class="sec-title" data-i18n="s4Title"></h2>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th data-i18n="th1"></th>
+                <th data-i18n="th2"></th>
+                <th data-i18n="th3"></th>
+                <th data-i18n="th4"></th>
+              </tr>
+            </thead>
+            <tbody id="bbMatrix"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section">
+      <div class="container reveal-block">
+        <div class="sec-kicker">05</div>
+        <h2 class="sec-title" data-i18n="s5Title"></h2>
+        <div class="row-list" id="bbRoadmap"></div>
+        <div class="grid-2" style="margin-top:28px;" id="bbChannels"></div>
+      </div>
+    </section>
+</main>
+  <footer class="case-footer">
+    <div class="container footer-inner">
+      <div class="footer-actions">
+        <a class="btn-primary" href="./index.html#work-03" data-i18n="backLink">← 返回作品档案</a>
+        <a class="btn-ghost" href="https://drive.google.com/file/d/1knLm_2vK3Tx-c71iQufKI2nQ0agIz5MK/view?usp=drivesdk" target="_blank" rel="noopener" data-i18n="downloadPdf">查看原始 PDF ↗</a>
+      </div>
+      <div class="footer-contact"><a href="mailto:theonwho@outlook.com">theonwho@outlook.com</a></div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      "use strict";
+      
+      const I18N = {"zh": {"backLink": "← 返回作品档案", "rawPdf": "原始 PDF ↗", "downloadPdf": "查看原始 PDF ↗", "title": "Beaubourg：每日影院提案", "meta": "2026.06 · 独立策划 · 品牌提案", "lead": "面向中法轻奢艺术客群的「电影 × 先锋艺术」新产品开发提案。将每日影院从“印画周边”升级为编织进光学原理、剪辑语法与先锋装置逻辑的实体艺术出版物。", "s1Title": "客群分析与价格锚点", "s1Body": "Beaubourg Editions（珀馞）在中法两地运营，除与宁波 K11 茑屋书店画廊空间合作展出限量版画外，线上旗舰店及 Etsy 官方店面向国际市场发售 Isabelle Feliu、Lea Woo、张清竹、《北京人》等联名作品。", "s2Title": "方案 A：「单帧解剖 · Frame-by-Frame」光学醋酸胶片书签礼盒", "s2Body": "放弃将整幅画硬塞进黑边假胶片框的套壳做法，引入电影推轨特写（Cut-in）与光学投射。优先复用《露天电影院》及 Isabelle Feliu 夜间窗景系列，按视觉动线剪辑为 4 格连续特写帧。", "diagATitle": "Cut-in 四格连续特写剪辑与透光投影示意", "diagANote": "高透光学醋酸片 / 双面 UV 专色磨砂 PET · 白墨打底", "s3Title": "方案 B：90 后新中式国画艺术家「贤之」× 东方电影美学", "s3Body": "西方古典油画的定点透视如同固定机位；中国国画的散点透视与手卷形态则是前电影时代的移动长镜头（Tracking Shot），留白对应小津、侯孝贤电影中的空镜头与画外空间。", "diagBTitle": "B1 经折装长卷取景框与 B2 多平面景深灯箱剖面示意", "diagBNote": "宣棉纸 1.2m 长卷 / 3–4 层硫酸纸与亚克力插片 · 2700K–3000K", "s4Title": "产品矩阵与客群转化匹配", "th1": "产品线与定价", "th2": "对应艺术家与原作契合点", "th3": "先锋电影语言转译", "th4": "核心消费场景与渠道", "s5Title": "8 周开发与 QC 路线图及渠道运营", "kpis": [["¥476", "1000 片艺术家拼图基准定价", "《露天电影院》天猫/淘宝公开价格"], ["¥168–¥218", "方案 A 光学胶片书签礼盒", "3 枚装 · 档案黑卡/棉纸封套"], ["¥298–¥388", "方案 B1 经折装水墨电影画册", "约 1.2m 宣棉纸长卷 + 取景框滑块"], ["¥498–¥680", "方案 B2 多平面水墨剧场灯箱", "3–4 层景深 · 2700K–3000K 暖光"]], "audience": [["01 / 消费场景", "轻奢精神消费与高审美礼赠", "愿意花近 500 元购买拼图或装裱版画的客群，核心需求是社交礼赠、书房与客厅氛围营建，以及表达个人艺术品位。"], ["02 / 审美偏好", "对电影感与异国情调有付费意愿", "《露天电影院》等高客单产品表明，客户迷恋在日常居所中随时开启一段松弛、有光影呼吸感的艺术逃逸。"], ["03 / 企划升级", "让产品本身成为微型放映机", "从“印有画作的周边”转向把电影光学原理、剪辑语法与装置逻辑编织进实体出版物，提升可玩性与收藏价值。"]], "lineA": [["01 / 剪辑而非缩放", "四格连续推轨特写", "将一幅原作按视觉动线剪辑为「远景夜窗 → 纱帘光影 → 室内静物 → 人物剪影」，印制在高透光学级醋酸片上，保留 35mm 胶片质感与颗粒感。"], ["02 / 桌面微型放映", "自然光穿透投射彩色光影", "夹在书页里是书签；午后日光或台灯斜射穿过胶片时，高饱和颜料层在纸面投射出一道彩色微型光影。"], ["03 / 轻藏礼盒形态", "档案黑卡与双语手记", "可单卖，也可做成「档案级黑卡/棉纸封套 + 3 枚联名光学胶片 + 艺术家双语手记卡」礼盒，承接小红书伴手礼需求。"]], "lineB": [["B1 / 出版物核心 · ¥298–¥388", "「手卷即胶片」经折装水墨电影画册", "将贤之的新中式国画按电影分镜节奏重排为约 1.2 米的特种宣棉纸经折装手卷，配套可滑动的胡桃木/哑黑金属取景框滑块（Viewfinder Slider）。推过长卷时，静态水墨在画幅移动中被放映成东方电影长镜头。"], ["B2 / 高客单主推 · ¥498–¥680", "「水墨走马灯 / 多层景深剧场」灯箱", "借用走马灯与多平面摄影机（Multiplane Camera）原理，把画作拆解为前景、中景、远景 3–4 层半透明硫酸纸与高透亚克力插片，嵌入极简哑黑铝框。白天是立体版画，夜间点亮呈柔和景深，直接对标 ¥476 拼图礼品区间。"]], "matrix": [["A. 光学胶片书签礼盒\n3 枚装 · ¥168–¥218", "《露天电影院》法国艺术家、Isabelle Feliu（夜间窗景与高饱和色彩）", "电影特写剪辑（Cut-in）+ 透光微型放映", "静安精选买手店、茑屋书店伴手礼、小红书高频种草引流款"], ["B1. 「手卷即胶片」画册\n经折装 + 取景框 · ¥298–¥388", "90 后新中式国画艺术家贤之（散点透视、东方意境与留白）", "移动长镜头（Tracking Shot）+ 物理画幅取景", "独立艺术书店、设计展快闪、文化艺术人群自留与收藏"], ["B2. 「多平面水墨剧场」\n立体光影盒 · ¥498–¥680", "贤之（山水 / 人物 / 植物分层构图，适合景深拆解）", "多平面摄影机（Multiplane）+ 先锋微型灯光装置", "淘宝/天猫旗舰店高客单主推、轻奢礼赠、Etsy 跨境"]], "roadmap": [["第 1–2 周", "策展与书面改编授权", "撰写中英双语产品 Brief，与贤之及海外艺术家确认画面局部剪辑与分层拆解的改编授权，必须取得书面签字认可。"], ["第 3–4 周", "材质打样与光学 QC 测试", "方案 A 测试透光率与白墨打底浓度，防止强光发虚与划伤；方案 B 测试宣棉纸耐折度及灯箱 2700K–3000K 暖色温显色指数。"], ["第 5–6 周", "签样与小批量试产", "寄送实物样稿给艺术家确认；以小 MOQ（礼盒 500 套、光影画盒 200–300 套）试水市场反馈，严查纸盒包角与金属/木件毛刺。"], ["第 7–8 周", "棚拍上架与买手店铺货", "完成自然光影实拍，同步交付线上旗舰店与上海/宁波合作书店、精选买手店。"]], "channels": [["01 / 社媒内容", "15 秒无台词光影短视频", "放弃硬广，用小红书沉浸式实拍展示「下午四点阳光穿过胶片书签投在书页上」与「推动胡桃木取景框，把水墨画变成 10 秒长镜头」，契合高审美客群收藏习惯。"], ["02 / 线下展陈", "30cm 桌面微型影院体验角", "在静安精选买手店与茑屋书店放置一台点亮的水墨光影盒与可试推取景框的手卷样本，让顾客亲手触发互动；按周复盘 SKU 动销与礼赠季转化。"]]}, "en": {"backLink": "← Back to archive", "rawPdf": "Original PDF ↗", "downloadPdf": "Open original PDF ↗", "title": "Beaubourg: Cinéma Quotidien", "meta": "2026.06 · Independent Project · Brand Concept", "lead": "A product development proposal pairing cinema optics with avant-garde art editions. Rather than printing paintings onto flat souvenirs, each piece works as a quiet desktop projector.", "s1Title": "Audience Baseline & Pricing Anchor", "s1Body": "Beaubourg Editions operates between China and France—showing limited-edition prints at Ningbo K11 Tsutaya Bookstore while selling collaborations with Isabelle Feliu, Lea Woo, Zhang Qingzhu, and Peking Man across Tmall/Taobao and Etsy.", "s2Title": "Line A: Frame-by-Frame Optical Acetate Bookmark Box", "s2Body": "Skips shrinking a full painting into a fake black-bordered film frame. Instead, applies cinematic cut-in editing to existing works such as Open-Air Cinema and Isabelle Feliu's night-window series.", "diagATitle": "Cut-In 4-Frame Sequence & Daylight Projection Schematic", "diagANote": "Optical acetate / matte UV PET · white-ink backing", "s3Title": "Line B: Contemporary Ink Artist Xianzhi × Eastern Cinema", "s3Body": "Where Western single-point perspective mirrors a locked-off camera, Chinese scroll painting moves like a tracking shot across shifting viewpoints—and empty ink space echoes the off-screen stillness of Ozu and Hou Hsiao-hsien.", "diagBTitle": "B1 Accordion Scroll Viewfinder & B2 Multiplane Lightbox Section", "diagBNote": "1.2m cotton-rice paper / 3–4 vellum & acrylic layers · 2700K–3000K", "s4Title": "Product Matrix & Channel Fit", "th1": "Product Line & Price", "th2": "Artist & Work Fit", "th3": "Cinematic Translation", "th4": "Primary Scenario & Channel", "s5Title": "8-Week Development Roadmap & Retail Rollout", "kpis": [["¥476", "1,000-piece artist puzzle anchor", "Open-Air Cinema public Tmall/Taobao price"], ["¥168–¥218", "Line A acetate bookmark set", "3 bookmarks · archival black-card sleeve"], ["¥298–¥388", "Line B1 accordion scroll edition", "1.2m cotton-rice paper + viewfinder slider"], ["¥498–¥680", "Line B2 multiplane lightbox", "3–4 translucent layers · 2700K–3000K LED"]], "audience": [["01 / Occasion", "Affordable Luxury Gifting", "Buyers spending nearly ¥500 on a puzzle or framed print are buying for study atmosphere, living-room presence, and thoughtful gifting."], ["02 / Taste", "Proven Spend on Mood", "High-ticket items like Open-Air Cinema confirm appetite for quiet, light-filled escapes inside everyday spaces."], ["03 / Shift", "From Souvenir to Device", "Embedding optical projection, cut-in editing, and multiplane depth turns passive prints into tactile, repeatable experiences."]], "lineA": [["01 / Edited, Not Shrunk", "Four Consecutive Cut-Ins", "Recuts a single painting along its visual path—night window, sheer curtain, still life, silhouette—printed on clear optical acetate with real 35mm grain."], ["02 / Desktop Projection", "Colored Light on the Page", "Works as a bookmark inside a book; angled afternoon sun or a desk lamp throws a miniature colored projection onto the paper."], ["03 / Archival Packaging", "Ready for Gifting", "Sold individually or as a light-collector box: archival black card/cotton-paper envelope, three bookmarks, and a bilingual artist note card."]], "lineB": [["B1 / Publication Core · ¥298–¥388", "Scroll-as-Film Accordion Book", "Rearranges Xianzhi's ink paintings as a 1.2m cotton-rice paper accordion scroll paired with a walnut or matte-black metal viewfinder slider, turning static ink into a hand-driven tracking shot."], ["B2 / Flagship Object · ¥498–¥680", "Multiplane Ink Shadow Lightbox", "Adapts the zoetrope and multiplane camera: splits artwork into 3–4 translucent vellum and acrylic layers inside a matte-black aluminum frame. Crisp relief print by day, warm 2700K–3000K depth theater by night."]], "matrix": [["A. Optical Bookmark Box\nSet of 3 · ¥168–¥218", "Open-Air Cinema artist & Isabelle Feliu (night windows, vivid color)", "Cut-in editing + daylight miniature projection", "Jing'an boutiques, Tsutaya gifts, Xiaohongshu entry SKU"], ["B1. Scroll-as-Film Book\nAccordion + slider · ¥298–¥388", "Xianzhi (scattered perspective, ink mood, negative space)", "Tracking shot + physical frame cropping", "Independent art bookshops, design pop-ups, collectors"], ["B2. Multiplane Ink Box\nDepth lightbox · ¥498–¥680", "Xianzhi (layered landscape, figure, and botanical planes)", "Multiplane camera + quiet optical fixture", "Tmall/Taobao flagship hero, gifting, Etsy international"]], "roadmap": [["Weeks 1–2", "Curation & Written Licensing", "Draft bilingual briefs and obtain written sign-off from Xianzhi and overseas artists covering cropped or layered adaptations."], ["Weeks 3–4", "Optical & Material QC", "Test Line A light transmission and white-ink density against wash-out or scratches; test Line B fold durability and 2700K–3000K color rendering."], ["Weeks 5–6", "Sign-Off & Small MOQ Run", "Ship physical samples for artist approval; launch small batches (500 bookmark boxes, 200–300 lightboxes), inspecting corners and metal/wood edges."], ["Weeks 7–8", "Natural-Light Shoot & Placement", "Deliver daylight photography alongside online flagship listings and Shanghai/Ningbo partner bookshops and boutiques."]], "channels": [["01 / Social Content", "15s Silent Xiaohongshu Clips", "Skip hard ads. Shoot 4pm sunlight passing through a bookmark onto book pages, and a hand sliding the walnut viewfinder across Xianzhi's scroll as a 10-second tracking shot."], ["02 / In-Store Display", "30cm Micro-Cinema Corner", "Place one lit lightbox beside a hands-on scroll sample inside Jing'an boutiques and Tsutaya Bookstore; track weekly SKU velocity across gifting seasons."]]}};
+      function render(lang) {
+        const d = I18N[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.getElementById("btnZh").classList.toggle("is-active", lang === "zh");
+        document.getElementById("btnEn").classList.toggle("is-active", lang === "en");
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (d[k] !== undefined) el.textContent = d[k];
+        });
+        document.getElementById("bbKpis").innerHTML = d.kpis.map(([v, l, s]) =>
+          `<div class="kpi-cell"><span class="kpi-val">${v}</span><span class="kpi-lbl">${l}</span><span class="kpi-src">${s}</span></div>`).join("");
+        document.getElementById("bbAudience").innerHTML = d.audience.map(([c, h, p]) =>
+          `<div class="tonal-block"><div class="item-code">${c}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
+        document.getElementById("bbLineA").innerHTML = d.lineA.map(([c, h, p]) =>
+          `<div class="tonal-block"><div class="item-code">${c}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
+        document.getElementById("bbLineB").innerHTML = d.lineB.map(([c, h, p]) =>
+          `<div class="tonal-block"><div class="item-code">${c}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
+        document.getElementById("bbMatrix").innerHTML = d.matrix.map(([a, b, c, e]) =>
+          `<tr><td class="lead-col">${a.replace(/\n/g, '<br />')}</td><td>${b}</td><td>${c}</td><td>${e}</td></tr>`).join("");
+        document.getElementById("bbRoadmap").innerHTML = d.roadmap.map(([n, t, b]) =>
+          `<div class="row-item"><div class="row-num">${n}</div><div><h3 class="row-title">${t}</h3><p class="row-body">${b}</p></div></div>`).join("");
+        document.getElementById("bbChannels").innerHTML = d.channels.map(([c, h, p]) =>
+          `<div class="hairline-col"><div class="item-code">${c}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
+      }
+      document.getElementById("btnZh").addEventListener("click", () => render("zh"));
+      document.getElementById("btnEn").addEventListener("click", () => render("en"));
+      render("zh");
+
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.requestAnimationFrame(() => {
+        const ht = document.getElementById("heroTitle");
+        if (ht) ht.classList.add("reveal-ready");
+      });
+      if ("IntersectionObserver" in window && !prefersReduced) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add("is-revealed"); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+        document.querySelectorAll(".reveal-block").forEach((el) => io.observe(el));
+      } else {
+        document.querySelectorAll(".reveal-block").forEach((el) => el.classList.add("is-revealed"));
+      }
+    })();
+  </script>
+</body>
+</html>
