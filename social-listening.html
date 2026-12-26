@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>评论洞察台 — 作品档案</title>
+  <meta name="description" content="评论洞察台：从杂乱的小红书评论流与原始文本导出中一键剥离噪点，提取需求缺口、抵触雷区与人群分化，并生成可直接用于品牌与销售复盘的洞察摘要。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F6F7;
+      --surface: #ECEEF0;
+      --surface-strong: #E3E6EA;
+      --paper: #FFFFFF;
+      --ink: #121518;
+      --ink-soft: #3F464F;
+      --muted: #5A636E;
+      --tick: #A3ABB4;
+      --hairline: rgba(18, 21, 24, 0.12);
+      --hairline-soft: rgba(18, 21, 24, 0.07);
+      --signal: #D12C20;
+      --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-en: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", ui-monospace, "Cascadia Mono", "Menlo", "Consolas", monospace;
+      --font-sans: var(--font-en), var(--font-zh);
+      --gutter: clamp(20px, 4vw, 56px);
+      --max-w: 1280px;
+      --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[lang="zh-CN"] { --font-sans: "Gotham", "Montserrat", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    html[lang="en"] { --font-sans: "Gotham", "Montserrat", "Helvetica Neue", Arial, "Noto Sans SC", sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.65; overflow-x: clip; }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: transparent; border: 0; padding: 0; cursor: pointer; }
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Sticky Minimal Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 60; height: 64px;
+      display: flex; align-items: center;
+      background: rgba(245, 246, 247, 0.9);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .header-inner { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .back-link { font-size: 13px; font-weight: 500; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s ease; white-space: nowrap; }
+    .back-link:hover { color: var(--ink); }
+    .lang-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .lang-btn { padding: 2px 4px; color: var(--muted); transition: color 0.2s ease; }
+    .lang-btn.is-active { color: var(--ink); font-weight: 600; }
+    .lang-sep { color: var(--tick); user-select: none; }
+
+    /* Hero */
+    .tool-hero { padding: clamp(32px, 4.8vw, 60px) 0 clamp(18px, 2.5vw, 28px); }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .hero-copy { max-width: 68ch; }
+    .index-row { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+    .signal-dot { width: 6px; height: 6px; background: var(--signal); border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .tool-title { margin: 0; font-weight: 400; font-size: clamp(1.9rem, 3.6vw, 2.95rem); color: var(--ink); line-height: 1.26; letter-spacing: -0.02em; }
+    .tool-meta { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+    .tool-lead { margin: 12px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--ink-soft); }
+
+    .corner-upload { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 6px 2px; border-bottom: 1px solid var(--hairline); transition: color 0.18s ease, border-color 0.18s ease; white-space: nowrap; }
+    .corner-upload:hover { color: var(--ink); border-bottom-color: var(--ink); }
+    .drop-input { display: none; }
+
+    /* Mode Switcher Bar (BEFORE / AFTER Punch Toggle) */
+    .mode-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      padding: 18px 0 18px;
+      border-top: 1px solid var(--hairline-soft);
+      margin-top: 22px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background 0.2s var(--ease-arch), color 0.2s var(--ease-arch);
+      display: inline-flex; align-items: center; gap: 7px;
+      white-space: nowrap;
+    }
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn.is-active { background: var(--ink); color: #F5F6F7; }
+    .mode-btn.is-active .mode-dot { background: var(--signal); }
+    .mode-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--tick); display: inline-block; }
+    .mode-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Animation */
+    .stage-panel { transition: opacity 0.28s var(--ease-arch), transform 0.34s var(--ease-arch); }
+    .stage-enter { animation: settleIn 0.36s var(--ease-arch); }
+    @keyframes settleIn {
+      0% { opacity: 0.38; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes softFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Buttons */
+    .btn-primary, .btn-secondary, .btn-text {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; font-size: 13px; font-weight: 500;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s var(--ease-arch);
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: #F5F6F7; }
+    .btn-primary:hover { background: #262B32; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary { background: var(--surface); color: var(--ink); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-strong); }
+    .btn-text { padding: 6px 4px; color: var(--muted); font-size: 12px; }
+    .btn-text:hover { color: var(--ink); }
+
+    /* ============================================================
+       BEFORE VIEW: Authentic XHS Note Card + Chaotic Raw Dump
+       ============================================================ */
+    .before-stage {
+      display: grid;
+      grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+      padding-bottom: 14px;
+    }
+
+    /* Left: Clean mobile-ratio Xiaohongshu Note Preview Card */
+    .xhs-card {
+      background: var(--paper);
+      border: 1px solid var(--hairline-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 460px;
+      overflow: hidden;
+    }
+    .xhs-header {
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    .xhs-author-row { display: flex; align-items: center; gap: 10px; }
+    .xhs-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface-strong);
+      color: var(--ink-soft);
+      font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .xhs-author-meta { display: flex; flex-direction: column; line-height: 1.25; }
+    .xhs-name { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+    .xhs-date { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .xhs-badge { font-size: 10px; letter-spacing: 0.06em; color: var(--muted); background: var(--surface); padding: 3px 7px; }
+
+    .xhs-visual {
+      background: var(--surface);
+      padding: 30px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--hairline-soft);
+      flex: 0 0 auto;
+    }
+    .xhs-visual-label { font-size: 10px; letter-spacing: 0.1em; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .xhs-visual-title {
+      margin: 0; font-size: 19px; font-weight: 500; color: var(--ink);
+      line-height: 1.42; letter-spacing: -0.015em;
+    }
+
+    .xhs-body { padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+    .xhs-text { margin: 0; font-size: 13.5px; line-height: 1.72; color: var(--ink-soft); }
+    .xhs-tag-pill {
+      display: inline-flex; align-items: center; align-self: flex-start;
+      padding: 3px 9px; background: var(--surface); color: var(--ink);
+      font-size: 11.5px; font-weight: 500;
+    }
+    .xhs-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--hairline-soft);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+      background: #FAFAFB;
+    }
+    .xhs-stat { display: inline-flex; align-items: center; gap: 5px; }
+    .xhs-heart { color: var(--signal); font-size: 13px; line-height: 1; }
+    .xhs-anon-foot { padding: 8px 16px; font-size: 10.5px; color: var(--muted); background: var(--bg); border-top: 1px solid var(--hairline-soft); }
+
+    /* Right: Dense, Chaotic Raw Research Dump Scroll Window */
+    .dump-panel {
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 460px;
+      max-height: 520px;
+      cursor: grab;
+      position: relative;
+      border: 1px solid var(--hairline-soft);
+    }
+    .dump-panel:active { cursor: grabbing; }
+    .dump-panel.is-dragging { opacity: 0.65; }
+    .dump-head {
+      padding: 11px 16px;
+      background: var(--surface-strong);
+      border-bottom: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .dump-filename {
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .dump-tag { font-size: 10.5px; color: var(--signal); font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
+    .dump-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #2B3036;
+      background: #EFEFF1;
+    }
+    .raw-line {
+      padding: 5px 6px;
+      border-bottom: 1px dashed rgba(18, 21, 24, 0.11);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .raw-line.tight { padding: 3px 6px; }
+    .raw-line.loose { padding: 9px 6px 8px; }
+    .raw-line.nested {
+      padding-left: 24px;
+      background: rgba(18, 21, 24, 0.032);
+      color: #3E454D;
+    }
+    .raw-line.noise-raw { color: #6E7680; }
+    .raw-meta { color: #6C747E; margin-right: 6px; font-size: 10.5px; }
+    .raw-likes-hot { color: var(--signal); font-weight: 600; }
+    .raw-arrow { color: var(--muted); margin-right: 4px; }
+    .raw-divider {
+      padding: 6px 6px 4px; font-size: 10px; color: #7C848E;
+      letter-spacing: 0.04em; border-bottom: 1px solid rgba(18, 21, 24, 0.14);
+      margin-top: 4px;
+    }
+
+    /* Prominent Action Bar Bridging BEFORE -> AFTER */
+    .transform-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--surface);
+      border-top: 1px solid var(--hairline-soft);
+      margin-top: 10px;
+      transition: background 0.2s ease, outline-color 0.2s ease;
+    }
+    .transform-bar.is-drag-target {
+      background: var(--surface-strong);
+      outline: 1px dashed var(--ink);
+      outline-offset: -2px;
+    }
+    .transform-copy { max-width: 62ch; }
+    .transform-title { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+    .transform-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .transform-cta {
+      padding: 12px 24px;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    /* Optional Paste/Upload Drawer */
+    .drawer-panel {
+      margin-top: 14px;
+      background: var(--surface);
+      padding: 20px 22px;
+      animation: softFade 0.24s var(--ease-arch);
+    }
+    .paste-area {
+      width: 100%; min-height: 110px; background: var(--bg);
+      border: 0; border-bottom: 1px solid var(--hairline);
+      padding: 12px 14px; font-size: 12.5px; line-height: 1.6;
+      resize: vertical; color: var(--ink);
+    }
+    .paste-area:focus { border-bottom-color: var(--ink); outline: none; }
+    .drawer-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .drawer-hint { font-size: 12px; color: var(--muted); }
+
+    /* ============================================================
+       AFTER VIEW: Structured 4-Bucket Commercial Signal Board
+       ============================================================ */
+    .after-stage { padding-bottom: 24px; }
+
+    /* KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-cell { background: var(--surface); padding: 16px 18px; }
+    .kpi-val { display: block; font-size: clamp(1.5rem, 2.3vw, 1.95rem); font-weight: 500; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .kpi-val.is-alert { color: var(--signal); }
+    .kpi-lbl { display: block; font-size: 11.5px; color: var(--muted); }
+
+    /* Distribution Bar */
+    .dist-panel { background: var(--surface); padding: 15px 18px 13px; margin-bottom: 14px; }
+    .dist-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); margin-bottom: 9px; font-variant-numeric: tabular-nums; }
+    .dist-track { width: 100%; height: 10px; display: flex; overflow: hidden; background: var(--surface-strong); gap: 2px; }
+    .dist-seg { height: 100%; transition: width 0.35s var(--ease-arch); }
+    .dist-seg.need { background: #121518; }
+    .dist-seg.objection { background: #D12C20; }
+    .dist-seg.segment { background: #5A636E; }
+    .dist-seg.noise { background: #B8BEC6; }
+    .dist-legend { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .tag-dot.need { background: var(--ink); }
+    .tag-dot.objection { background: var(--signal); }
+    .tag-dot.segment { background: #5A636E; }
+    .tag-dot.noise { background: #A3ABB4; }
+
+    /* 4 Sales-Perspective Annotations */
+    .signals-guide {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .guide-item {
+      background: var(--surface);
+      padding: 13px 15px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+    .guide-title-wrap { display: inline-flex; align-items: center; gap: 7px; }
+    .guide-desc { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+
+    /* Rules Toggle Row */
+    .rules-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .mapping-toggle-btn { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; transition: color 0.18s ease; }
+    .mapping-toggle-btn:hover { color: var(--ink); }
+    .rules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+    .rule-field { display: flex; flex-direction: column; gap: 5px; }
+    .rule-label { font-size: 11.5px; color: var(--ink-soft); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+    .rule-input { width: 100%; background: var(--bg); border: 0; border-bottom: 1px solid var(--hairline); padding: 8px 10px; font-size: 12px; color: var(--ink); }
+    .rule-input:focus { border-bottom-color: var(--ink); outline: none; }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 12px; border-bottom: 1px solid var(--hairline-soft); padding-bottom: 12px;
+    }
+    .filter-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 12px; font-size: 12.5px; color: var(--muted);
+      transition: color 0.18s ease, background 0.18s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.is-active { background: var(--surface-strong); color: var(--ink); font-weight: 500; }
+    .tab-count { margin-left: 4px; font-size: 11px; color: var(--muted); }
+    .export-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .copy-feedback { font-size: 12px; color: var(--ink); font-weight: 500; opacity: 0; transition: opacity 0.22s ease; }
+    .copy-feedback.is-visible { opacity: 1; }
+
+    /* Borderless Table */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.sl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; min-width: 940px; }
+    .sl-table thead th {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: var(--muted);
+      padding: 11px 12px 9px; border-bottom: 1px solid var(--hairline); white-space: nowrap;
+      background: transparent;
+    }
+    .sl-table tbody tr { border-bottom: 1px solid var(--hairline-soft); transition: background 0.15s ease; }
+    .sl-table tbody tr:hover { background: rgba(236, 238, 240, 0.55); }
+    .sl-table tbody tr.is-obj-row { background: rgba(209, 44, 32, 0.025); }
+    .sl-table tbody tr.is-obj-row:hover { background: rgba(209, 44, 32, 0.055); }
+    .sl-table tbody td { padding: 13px 12px; vertical-align: top; color: var(--ink-soft); }
+    .col-num { width: 42px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .col-author { width: 178px; }
+    .author-label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+    .author-meta { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .level-badge { font-size: 10px; padding: 1px 5px; background: var(--surface); color: var(--ink-soft); }
+    .level-badge.is-l2 { background: var(--surface-strong); color: var(--ink); }
+    .col-quote { min-width: 340px; line-height: 1.65; color: var(--ink); }
+    .quote-text { white-space: pre-wrap; word-break: break-word; }
+    .kw-hit { background: rgba(18, 21, 24, 0.085); padding: 0 3px; color: var(--ink); font-weight: 500; }
+    .kw-hit.objection { background: rgba(209, 44, 32, 0.12); color: #9E1F16; }
+    .col-likes { width: 76px; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; white-space: nowrap; }
+    .col-tag { width: 280px; }
+
+    /* One-click manual re-tagger */
+    .retag-group { display: flex; flex-wrap: wrap; gap: 4px; }
+    .retag-btn {
+      font-size: 11px; padding: 4px 8px; color: var(--muted); background: var(--surface);
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .retag-btn:hover { background: var(--surface-strong); color: var(--ink); }
+    .retag-btn.is-active.need { background: var(--ink); color: #F5F6F7; }
+    .retag-btn.is-active.objection { background: var(--signal); color: #F5F6F7; }
+    .retag-btn.is-active.segment { background: #4E5661; color: #F5F6F7; }
+    .retag-btn.is-active.noise { background: #B8BEC6; color: #121518; font-weight: 500; }
+    .retag-btn.is-active .tag-dot { background: currentColor; }
+    .manual-flag { display: block; margin-top: 5px; font-size: 10.5px; color: var(--muted); }
+
+    /* Collapsed Quiet Noise Strip */
+    .noise-strip {
+      margin-top: 16px;
+      background: var(--surface);
+      padding: 13px 16px;
+      color: var(--muted);
+    }
+    .noise-strip-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .noise-strip-chips { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .noise-chip {
+      font-family: var(--font-mono); font-size: 11px; padding: 2px 7px;
+      background: rgba(18, 21, 24, 0.05); color: #6E7680;
+    }
+    .noise-toggle-btn { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+    .noise-toggle-btn:hover { color: var(--ink); }
+    .noise-list { margin-top: 12px; border-top: 1px solid var(--hairline-soft); padding-top: 8px; }
+    .noise-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 7px 4px; border-bottom: 1px dashed rgba(18, 21, 24, 0.08);
+      font-size: 12px; color: #6E7680;
+    }
+    .noise-row-main { display: inline-flex; align-items: center; gap: 10px; }
+    .noise-row-quote { font-family: var(--font-mono); color: #5E6670; }
+
+    .is-hidden { display: none !important; }
+
+    /* Quiet Origin Footer */
+    .tool-footer { padding: 34px 0 54px; border-top: 1px solid var(--hairline-soft); margin-top: 24px; }
+    .footer-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .origin-note { max-width: 68ch; margin: 0; font-size: 12.5px; line-height: 1.72; color: var(--muted); }
+    .footer-links { display: flex; align-items: center; gap: 20px; font-size: 13px; white-space: nowrap; }
+    .footer-links a:hover { opacity: 0.7; }
+
+    @media (max-width: 1080px) {
+      .before-stage { grid-template-columns: 1fr; }
+      .xhs-card { min-height: auto; }
+      .dump-panel { min-height: 360px; max-height: 440px; }
+      .signals-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rules-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .signals-guide { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-grid { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="back-link" href="./index.html#work-02" data-i18n="backLink">← 返回作品档案</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn is-active" id="btnZh">中文</button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" id="btnEn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-hero">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <div class="index-row">
+            <span class="signal-dot" aria-hidden="true"></span>
+            <span>WORK 02 · COMMENT INSIGHTS</span>
+          </div>
+          <h1 class="tool-title" data-i18n="title">评论洞察台</h1>
+          <p class="tool-meta" data-i18n="subtitle">2026.12 · 研究工具 · 商业洞察</p>
+          <p class="tool-lead" data-i18n="lead">把一团混杂着 @好友、表情缩写与楼中楼噪声的小红书原始评论导出，一键剥离伪热度并拆解为需求缺口、抵触雷区与人群分化，直接服务内容与销售复盘。</p>
+        </div>
+        <button type="button" class="corner-upload" id="openPasteBtn" data-i18n="cornerUpload">粘贴或上传自有 CSV / TXT ↗</button>
+        <input type="file" id="fileInput" class="drop-input" accept=".csv,.tsv,.txt" />
+      </div>
+
+      <!-- Optional custom CSV / TXT paste panel -->
+      <div class="drawer-panel is-hidden" id="pasteDrawer">
+        <textarea class="paste-area" id="pasteTextarea" placeholder="每行一条评论，或粘贴 CSV / TSV 文本..."></textarea>
+        <div class="drawer-foot">
+          <div class="drawer-hint" data-i18n="pasteHint">支持按行粘贴任意评论文本，或直接选择本地 CSV / TXT 文件，导入后自动切至结构化归因视图。</div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="triggerFileBtn" data-i18n="chooseFileBtn">选择文件</button>
+            <button type="button" class="btn-primary" id="importPasteBtn" data-i18n="importPasteBtn">导入并归因</button>
+            <button type="button" class="btn-text" id="closePasteBtn" data-i18n="closeBtn">收起</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instant BEFORE / AFTER Toggle -->
+      <div class="mode-bar">
+        <div class="mode-switch" role="tablist" aria-label="View mode">
+          <button type="button" class="mode-btn is-active" id="modeBeforeBtn" role="tab" aria-selected="true">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span data-i18n="modeBefore">原始杂乱现场</span>
+          </button>
+          <button type="button" class="mode-btn" id="modeAfterBtn" role="tab" aria-selected="false">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span data-i18n="modeAfter">结构化归因</span>
+          </button>
+        </div>
+        <span class="mode-meta" id="modeMeta" data-i18n="modeMetaBefore">当前：20 条脱敏未清洗原声（含主评、楼中楼、@好友与短附和噪点）</span>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         BEFORE VIEW: XHS Note Preview + Chaotic Raw Export Dump
+         ======================================================= -->
+    <section class="stage-panel before-stage" id="beforeView" aria-label="Raw uncleaned social listening view">
+      <!-- Left: Authentic Xiaohongshu Note Preview -->
+      <article class="xhs-card">
+        <div>
+          <div class="xhs-header">
+            <div class="xhs-author-row">
+              <span class="xhs-avatar" aria-hidden="true">匿</span>
+              <div class="xhs-author-meta">
+                <span class="xhs-name" data-i18n="xhsAuthor">匿名用户</span>
+                <span class="xhs-date" data-i18n="xhsDate">10-27 · 原帖脱敏样本</span>
+              </div>
+            </div>
+            <span class="xhs-badge">XHS NOTE</span>
+          </div>
+          <div class="xhs-visual">
+            <span class="xhs-visual-label" data-i18n="xhsCoverLabel">THREAD SNAPSHOT · 01</span>
+            <h2 class="xhs-visual-title" data-i18n="xhsTitle">《关于〈后会友期〉我很疑惑的一点是》</h2>
+          </div>
+          <div class="xhs-body">
+            <p class="xhs-text" data-i18n="xhsBody">明明大家一开始关注这个节目的重点在于“爱”这个词被爱情占用太久，其实友情也很可贵。但为什么看着看着又磕起来了，又要去塑造爱情了呢</p>
+            <span class="xhs-tag-pill">#后会友期</span>
+          </div>
+        </div>
+        <div>
+          <div class="xhs-footer">
+            <span class="xhs-stat"><span class="xhs-heart" aria-hidden="true">♡</span> <span data-i18n="xhsLikes">1,345</span></span>
+            <span class="xhs-stat" data-i18n="xhsComments">评论 556</span>
+            <span class="xhs-stat" data-i18n="xhsSaves">☆ 收藏未显示</span>
+          </div>
+          <div class="xhs-anon-foot" data-i18n="xhsAnonNote">已隐去发帖人及全部评论者昵称与账号 ID</div>
+        </div>
+      </article>
+
+      <!-- Right: Dense, Chaotic Raw Research Dump -->
+      <div class="dump-panel" id="rawDumpPanel" draggable="true" title="可拖拽至下方按钮清洗，或直接点击清洗按钮">
+        <div class="dump-head">
+          <span class="dump-filename">raw_xhs_comments_dump_uncleaned.txt</span>
+          <span class="dump-tag"><span class="signal-dot" aria-hidden="true"></span><span data-i18n="dumpBadge">未清洗 · 混杂 20 条原声</span></span>
+        </div>
+        <div class="dump-scroll" id="rawDumpScroll"></div>
+      </div>
+    </section>
+
+    <div class="transform-bar" id="transformBar">
+      <div class="transform-copy">
+        <p class="transform-title" data-i18n="transformTitle">人工翻完 556 条混杂评论要花一下午，而且 @好友 与玩梗会严重拉偏判断。</p>
+        <p class="transform-sub" data-i18n="transformSub">点击右侧按钮（或将上方原始文本窗拖入此处），立刻剥离噪点并按商业信号归类。</p>
+      </div>
+      <button type="button" class="btn-primary transform-cta" id="cleanBtn" data-i18n="cleanBtn">一键清洗并归因 →</button>
+    </div>
+
+    <!-- =======================================================
+         AFTER VIEW: Clean 4-Bucket Commercial Signal Board
+         ======================================================= -->
+    <section class="stage-panel after-stage is-hidden" id="afterView" aria-label="Structured commercial signals view">
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <span class="kpi-val" id="kpiTotal">0</span>
+          <span class="kpi-lbl" data-i18n="kpiTotal">总样本数</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val" id="kpiEffective">0%</span>
+          <span class="kpi-lbl" data-i18n="kpiEffective">有效声量占比</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val" id="kpiNeed">0</span>
+          <span class="kpi-lbl" data-i18n="kpiNeed">需求缺口</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val is-alert" id="kpiObj">0</span>
+          <span class="kpi-lbl" data-i18n="kpiObj">抵触雷区</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val" id="kpiNoise">0</span>
+          <span class="kpi-lbl" data-i18n="kpiNoise">噪点已剔除</span>
+        </div>
+      </div>
+
+      <div class="dist-panel">
+        <div class="dist-head">
+          <span data-i18n="distTitle">信号结构占比（实时重算）</span>
+          <span id="distMeta">0 / 0</span>
+        </div>
+        <div class="dist-track" aria-hidden="true">
+          <div class="dist-seg need" id="barNeed" style="width:0%"></div>
+          <div class="dist-seg objection" id="barObj" style="width:0%"></div>
+          <div class="dist-seg segment" id="barSeg" style="width:0%"></div>
+          <div class="dist-seg noise" id="barNoise" style="width:0%"></div>
+        </div>
+        <div class="dist-legend" id="distLegend"></div>
+      </div>
+
+      <!-- 4 Actionable Sales-Perspective Annotations -->
+      <div class="signals-guide" aria-label="Sales perspective tag guide">
+        <div class="guide-item">
+          <div class="guide-head">
+            <span class="guide-title-wrap"><span class="tag-dot need"></span><span data-i18n="guideNeedTitle">需求缺口</span></span>
+            <span style="font-size:10px; color:var(--muted);">NEED</span>
+          </div>
+          <p class="guide-desc" data-i18n="guideNeedDesc">高赞缺口 = 市场空白，直接对应最有转化力的选题与卖点切口。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-head">
+            <span class="guide-title-wrap"><span class="tag-dot objection"></span><span data-i18n="guideObjTitle">抵触雷区</span></span>
+            <span style="font-size:10px; color:var(--signal);">RISK</span>
+          </div>
+          <p class="guide-desc" data-i18n="guideObjDesc">核心逆反点，文案和销售话术硬蹭会直接翻车。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-head">
+            <span class="guide-title-wrap"><span class="tag-dot segment"></span><span data-i18n="guideSegTitle">人群分化</span></span>
+            <span style="font-size:10px; color:var(--muted);">SEGMENT</span>
+          </div>
+          <p class="guide-desc" data-i18n="guideSegDesc">同一内容里藏着多拨人，不能一套脚本通吃，需按人群拆分沟通。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-head">
+            <span class="guide-title-wrap"><span class="tag-dot noise"></span><span data-i18n="guideNoiseTitle">无效噪点</span></span>
+            <span style="font-size:10px; color:var(--muted);">NOISE</span>
+          </div>
+          <p class="guide-desc" data-i18n="guideNoiseDesc">@好友、玩梗缩写与纯附和等伪热度，剔除后再算真实声量与互动成本。</p>
+        </div>
+      </div>
+
+      <div class="rules-bar">
+        <button type="button" class="mapping-toggle-btn" id="toggleRulesBtn" aria-expanded="false" data-i18n="toggleRules">高级：编辑标签规则词典 ↓</button>
+        <button type="button" class="btn-text" id="backToRawBtn" data-i18n="backToRawBtn">← 切回原始杂乱现场对比</button>
+      </div>
+
+      <!-- Collapsed by default: Rule Dictionary -->
+      <div class="drawer-panel is-hidden" id="rulesDrawer" style="margin-bottom:16px;">
+        <div class="rules-grid">
+          <div class="rule-field">
+            <label class="rule-label" for="ruleNeed"><span class="tag-dot need"></span><span data-i18n="tagNeed">需求缺口（Unmet Need）</span></label>
+            <input class="rule-input" id="ruleNeed" type="text" />
+          </div>
+          <div class="rule-field">
+            <label class="rule-label" for="ruleObjection"><span class="tag-dot objection"></span><span data-i18n="tagObjection">抵触雷区（Objection / Risk）</span></label>
+            <input class="rule-input" id="ruleObjection" type="text" />
+          </div>
+          <div class="rule-field">
+            <label class="rule-label" for="ruleSegment"><span class="tag-dot segment"></span><span data-i18n="tagSegment">人群分化（Segmentation）</span></label>
+            <input class="rule-input" id="ruleSegment" type="text" />
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <span class="drawer-hint" data-i18n="rulesHint">关键词用英文或中文逗号分隔；未命中上述三类且命中 @好友 / 纯附和规则的样本归入「无效噪点」。</span>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="btn-text" id="resetRulesBtn" data-i18n="resetRulesBtn">恢复默认词典</button>
+            <button type="button" class="btn-primary" id="rerunRulesBtn" data-i18n="rerunRulesBtn">重新归因</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter comments">
+          <button type="button" class="tab-btn is-active" data-filter="all"><span data-i18n="tabAll">全部有效信号</span><span class="tab-count" id="cntAll">0</span></button>
+          <button type="button" class="tab-btn" data-filter="need"><span data-i18n="tabNeed">需求缺口</span><span class="tab-count" id="cntNeed">0</span></button>
+          <button type="button" class="tab-btn" data-filter="objection"><span data-i18n="tabObj">抵触雷区</span><span class="tab-count" id="cntObj">0</span></button>
+          <button type="button" class="tab-btn" data-filter="segment"><span data-i18n="tabSeg">人群分化</span><span class="tab-count" id="cntSeg">0</span></button>
+          <button type="button" class="tab-btn" data-filter="noise"><span data-i18n="tabNoise">无效噪点</span><span class="tab-count" id="cntNoise">0</span></button>
+          <button type="button" class="tab-btn" data-filter="l2"><span data-i18n="tabL2">楼中楼回复</span><span class="tab-count" id="cntL2">0</span></button>
+        </div>
+        <div class="export-actions">
+          <span class="copy-feedback" id="copyFeedback" data-i18n="copied">已复制洞察摘要</span>
+          <button type="button" class="btn-secondary" id="copySummaryBtn" data-i18n="copySummaryBtn">复制洞察摘要</button>
+          <button type="button" class="btn-primary" id="exportCsvBtn" data-i18n="exportCsvBtn">导出归因矩阵 CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="sl-table">
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-author" data-i18n="colAuthor">脱敏样本来源</th>
+              <th class="col-quote" data-i18n="colQuote">评论原声（匹配词已微高亮）</th>
+              <th class="col-likes" data-i18n="colLikes">赞数</th>
+              <th class="col-tag" data-i18n="colTag">信号归因（点击可改判）</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Quiet Collapsed Noise Strip (shown on "All" filter) -->
+      <div class="noise-strip" id="noiseStrip">
+        <div class="noise-strip-head">
+          <div class="noise-strip-chips" id="noiseStripChips"></div>
+          <button type="button" class="noise-toggle-btn" id="toggleNoiseBtn" aria-expanded="false"></button>
+        </div>
+        <div class="noise-list is-hidden" id="noiseList"></div>
+      </div>
+    </section>
+
+    <footer class="tool-footer">
+      <div class="footer-grid">
+        <p class="origin-note" data-i18n="originNote">方法来源：抽象自真实跨媒介话语分析研究中的质性编码与社媒噪音过滤流程。本页预置样本为已脱敏的真实小红书讨论原声，仅用于展示从原始杂乱评论流到可执行商业洞察的拆解方式，不包含任何虚构商业投放指标。</p>
+        <div class="footer-links">
+          <a href="mailto:theonwho@outlook.com">theonwho@outlook.com</a>
+          <a href="./index.html#work-02" data-i18n="backLinkShort">← 返回作品档案</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const PRESET_COMMENTS = [
+        { id: "t1", level: 1, authorZh: "安徽用户 · 751赞", authorEn: "Anhui User · 751 likes", locZh: "安徽", locEn: "Anhui", date: "10-28", likes: 751, text: "很正常，如果txl可以上再见爱人，就不会有人在再见朋友里嗑了" },
+        { id: "n9", level: 2, authorZh: "浙江用户 · 楼中楼", authorEn: "Zhejiang User · Reply", locZh: "浙江", locEn: "Zhejiang", date: "10-28", likes: 0, text: "@甜茶本茶" },
+        { id: "t2", level: 1, authorZh: "河南用户 · 390赞", authorEn: "Henan User · 390 likes", locZh: "河南", locEn: "Henan", date: "10-28", likes: 390, text: "其实，有时候大家说磕到了，也不一定就是磕到爱情了对我而言友情和爱情我都能磕到，只是一种被他们/她们之间特殊关系感染到了的一种说法 就像你自己说的，大家的关注点在于爱，不论友情还是爱情都是由爱链接的，磕到了的对象是爱本身，而非把友情变成爱情了" },
+        { id: "n10", level: 2, authorZh: "湖南用户 · 1赞 · 楼中楼", authorEn: "Hunan User · 1 like · Reply", locZh: "湖南", locEn: "Hunan", date: "10-28", likes: 1, text: "对对对" },
+        { id: "t3", level: 1, authorZh: "广东用户 · 105赞", authorEn: "Guangdong User · 105 likes", locZh: "广东", locEn: "Guangdong", date: "10-27", likes: 105, text: "因为在互联网上最积极的终究是那一群爱磕CP的人想找点真正讨论友谊的真难" },
+        { id: "n7", level: 2, authorZh: "匿名用户 · 3赞 · 楼中楼", authorEn: "Anon User · 3 likes · Reply", locZh: "未显示", locEn: "N/A", date: "未显示", likes: 3, text: "点了" },
+        { id: "t4", level: 1, authorZh: "江西用户 · 104赞", authorEn: "Jiangxi User · 104 likes", locZh: "江西", locEn: "Jiangxi", date: "10-28", likes: 104, text: "其实很难受的是之前没觉得是爱情的时候大家一直吵 觉得是爱情后这个也能接受那个也能包容。单嗑cp倒是没什么 就是这个前后比较好不爽。" },
+        { id: "t5", level: 1, authorZh: "江西用户 · 86赞", authorEn: "Jiangxi User · 86 likes", locZh: "江西", locEn: "Jiangxi", date: "10-28", likes: 86, text: "一旦沾上嗑cp 两个人之间就不是人了 是平面的符号 两个人之间有什么纠葛情感都不重要了 反正都是用来嗑的。爱也嗑 恨也嗑 无视也嗑。" },
+        { id: "n1", level: 2, authorZh: "江苏用户 · 51赞 · 楼中楼", authorEn: "Jiangsu User · 51 likes · Reply", locZh: "江苏", locEn: "Jiangsu", date: "10-27", likes: 51, text: "是啊只有厉娜和许飞可能涉及一点这个吧。。。其他完全不是对方的菜啊" },
+        { id: "n8", level: 2, authorZh: "福建用户 · 2赞 · 楼中楼", authorEn: "Fujian User · 2 likes · Reply", locZh: "福建", locEn: "Fujian", date: "10-29", likes: 2, text: "蛋卷心" },
+        { id: "t6", level: 1, authorZh: "辽宁用户 · 79赞", authorEn: "Liaoning User · 79 likes", locZh: "辽宁", locEn: "Liaoning", date: "10-28", likes: 79, text: "两个女的已经没有爱情很久了" },
+        { id: "n2", level: 2, authorZh: "河南用户 · 50赞 · 楼中楼", authorEn: "Henan User · 50 likes · Reply", locZh: "河南", locEn: "Henan", date: "10-28", likes: 50, text: "主要是当下爱情被辅酶太多了，许多用来形容真挚情感的话语都被只能被用在爱情上，但殊不知除了爱情以外还有很多很多爱流动在人与人之间的关系里，譬如友情，譬如亲情。" },
+        { id: "t7", level: 1, authorZh: "北京用户 · 61赞", authorEn: "Beijing User · 61 likes", locZh: "北京", locEn: "Beijing", date: "10-28", likes: 61, text: "我绝对认同拉拉有友谊，但如果荧幕中两个拉拉之间的感情不被允许讨论是否是爱情的话，我真的很担心现实中是否拉拉一直处于不被重视的环境之中" },
+        { id: "n3", level: 2, authorZh: "广东用户 · 23赞 · 楼中楼", authorEn: "Guangdong User · 23 likes · Reply", locZh: "广东", locEn: "Guangdong", date: "10-27", likes: 23, text: "嗑cp是人之常情吧全人类都有的，但东亚人更偏爱那些纠结的扭曲的不健全的情感倒是真的" },
+        { id: "t8", level: 1, authorZh: "英国用户 · 47赞", authorEn: "UK User · 47 likes", locZh: "英国", locEn: "UK", date: "10-27", likes: 47, text: "现在已经有很多人觉得除了马天宇张萌，其他都是同了[笑哭了R]" },
+        { id: "n4", level: 2, authorZh: "上海用户 · 10赞 · 楼中楼", authorEn: "Shanghai User · 10 likes · Reply", locZh: "上海", locEn: "Shanghai", date: "10-28", likes: 10, text: "对，就是这个感觉，性缘脑占领世界" },
+        { id: "t9", level: 1, authorZh: "江苏用户 · 7赞", authorEn: "Jiangsu User · 7 likes", locZh: "江苏", locEn: "Jiangsu", date: "10-29", likes: 7, text: "couple就是情侣，你说的这个可能是cb诶。combination" },
+        { id: "n5", level: 2, authorZh: "湖北用户 · 6赞 · 楼中楼", authorEn: "Hubei User · 6 likes · Reply", locZh: "湖北", locEn: "Hubei", date: "10-27", likes: 6, text: "其实友情也可以嗑orz但是很多人嗑着嗑着就变味了" },
+        { id: "n6", level: 2, authorZh: "广东用户 · 4赞 · 楼中楼", authorEn: "Guangdong User · 4 likes · Reply", locZh: "广东", locEn: "Guangdong", date: "10-28", likes: 4, text: "素的 有些人磕的是cb" },
+        { id: "t10", level: 1, authorZh: "河南用户 · 2赞", authorEn: "Henan User · 2 likes", locZh: "河南", locEn: "Henan", date: "10-28", likes: 2, text: "嗑cp的人很容易掩盖这段关系里真正的问题。" }
+      ];
+
+      const DEFAULT_RULES = {
+        need: ["再见爱人", "真难", "不被重视", "只能被用在爱情", "亲情", "讨论友谊"],
+        objection: ["很难受", "不爽", "平面的符号", "掩盖", "性缘脑", "变味"],
+        segment: ["对我而言", "combination", "cb", "东亚人", "没有爱情", "都是同", "只有厉娜"]
+      };
+
+      const I18N = {
+        zh: {
+          pageTitle: "评论洞察台 — 作品档案",
+          backLink: "← 返回作品档案",
+          backLinkShort: "← 返回作品档案",
+          title: "评论洞察台",
+          subtitle: "2026.12 · 研究工具 · 商业洞察",
+          lead: "把一团混杂着 @好友、表情缩写与楼中楼噪声的小红书原始评论导出，一键剥离伪热度并拆解为需求缺口、抵触雷区与人群分化，直接服务内容与销售复盘。",
+          cornerUpload: "粘贴或上传自有 CSV / TXT ↗",
+          pastePlaceholder: "每行一条评论，或粘贴 CSV / TSV 文本...",
+          pasteHint: "支持按行粘贴任意评论文本，或直接选择本地 CSV / TXT 文件，导入后自动切至结构化归因视图。",
+          chooseFileBtn: "选择文件",
+          importPasteBtn: "导入并归因",
+          closeBtn: "收起",
+          modeBefore: "原始杂乱现场",
+          modeAfter: "结构化归因",
+          modeMetaBefore: (n) => `当前：${n} 条脱敏未清洗原声（含主评、楼中楼、@好友与短附和噪点）`,
+          modeMetaAfter: (n, eff, noise) => `已清洗 ${n} 条样本 · 有效声量 ${eff}% · 已折叠剔除噪点 ${noise} 条`,
+          xhsAuthor: "匿名用户",
+          xhsDate: "10-27 · 原帖脱敏样本",
+          xhsCoverLabel: "THREAD SNAPSHOT · 01",
+          xhsTitle: "《关于〈后会友期〉我很疑惑的一点是》",
+          xhsBody: "明明大家一开始关注这个节目的重点在于“爱”这个词被爱情占用太久，其实友情也很可贵。但为什么看着看着又磕起来了，又要去塑造爱情了呢",
+          xhsLikes: "1,345",
+          xhsComments: "评论 556",
+          xhsSaves: "☆ 收藏未显示",
+          xhsAnonNote: "已隐去发帖人及全部评论者昵称与账号 ID",
+          dumpBadge: "未清洗 · 混杂 20 条原声",
+          transformTitle: "人工翻完 556 条混杂评论要花一下午，而且 @好友 与玩梗会严重拉偏判断。",
+          transformSub: "点击右侧按钮（或将上方原始文本窗拖入此处），立刻剥离噪点并按商业信号归类。",
+          cleanBtn: "一键清洗并归因 →",
+          kpiTotal: "总样本数",
+          kpiEffective: "有效声量占比",
+          kpiNeed: "需求缺口",
+          kpiObj: "抵触雷区",
+          kpiNoise: "噪点已剔除",
+          distTitle: "信号结构占比（实时重算）",
+          guideNeedTitle: "需求缺口",
+          guideNeedDesc: "高赞缺口 = 市场空白，直接对应最有转化力的选题与卖点切口。",
+          guideObjTitle: "抵触雷区",
+          guideObjDesc: "核心逆反点，文案和销售话术硬蹭会直接翻车。",
+          guideSegTitle: "人群分化",
+          guideSegDesc: "同一内容里藏着多拨人，不能一套脚本通吃，需按人群拆分沟通。",
+          guideNoiseTitle: "无效噪点",
+          guideNoiseDesc: "@好友、玩梗缩写与纯附和等伪热度，剔除后再算真实声量与互动成本。",
+          toggleRules: "高级：编辑标签规则词典 ↓",
+          toggleRulesOpen: "收起标签规则词典 ↑",
+          backToRawBtn: "← 切回原始杂乱现场对比",
+          tagNeed: "需求缺口（Unmet Need）",
+          tagObjection: "抵触雷区（Objection / Risk）",
+          tagSegment: "人群分化（Segmentation）",
+          rulesHint: "关键词用英文或中文逗号分隔；未命中上述三类且命中 @好友 / 纯附和规则的样本归入「无效噪点」。",
+          resetRulesBtn: "恢复默认词典",
+          rerunRulesBtn: "重新归因",
+          tabAll: "全部有效信号",
+          tabNeed: "需求缺口",
+          tabObj: "抵触雷区",
+          tabSeg: "人群分化",
+          tabNoise: "无效噪点",
+          tabL2: "楼中楼回复",
+          copied: "已复制洞察摘要",
+          copySummaryBtn: "复制洞察摘要",
+          exportCsvBtn: "导出归因矩阵 CSV",
+          colAuthor: "脱敏样本来源",
+          colQuote: "评论原声（匹配词已微高亮）",
+          colLikes: "赞数",
+          colTag: "信号归因（点击可改判）",
+          originNote: "方法来源：抽象自真实跨媒介话语分析研究中的质性编码与社媒噪音过滤流程。本页预置样本为已脱敏的真实小红书讨论原声，仅用于展示从原始杂乱评论流到可执行商业洞察的拆解方式，不包含任何虚构商业投放指标。",
+          level1: "主评",
+          level2: "楼中楼",
+          manualLabel: "已人工改判",
+          restoreBtn: "改回有效",
+          noiseExpand: (n) => `展开查看已剔除噪点 (${n}) ↓`,
+          noiseCollapse: "收起噪点明细 ↑",
+          noiseLabel: (n) => `已自动折叠噪点 ${n} 条：`,
+          shortTag: { need: "需求缺口", objection: "抵触雷区", segment: "人群分化", noise: "无效噪点" }
+        },
+        en: {
+          pageTitle: "Comment Insights — Portfolio",
+          backLink: "← Back to Portfolio",
+          backLinkShort: "← Back to Portfolio",
+          title: "Comment Insights",
+          subtitle: "2026.12 · Research Tool · Commercial Insight",
+          lead: "Turns messy Xiaohongshu comment dumps—packed with @mentions, slang nods, and nested noise—into clean commercial signals for content, brand, and sales teams.",
+          cornerUpload: "Paste or Upload CSV / TXT ↗",
+          pastePlaceholder: "One comment per line, or paste CSV / TSV text...",
+          pasteHint: "Paste raw comment lines or pick a local CSV / TXT file to switch straight into the structured view.",
+          chooseFileBtn: "Choose File",
+          importPasteBtn: "Import & Tag",
+          closeBtn: "Collapse",
+          modeBefore: "Raw Messy Dump",
+          modeAfter: "Structured Signals",
+          modeMetaBefore: (n) => `Viewing: ${n} anonymized raw comments (top-level, replies, @mentions, filler noise)`,
+          modeMetaAfter: (n, eff, noise) => `Cleaned ${n} items · ${eff}% effective voice · ${noise} noise items collapsed`,
+          xhsAuthor: "Anonymous User",
+          xhsDate: "10-27 · Anonymized Thread",
+          xhsCoverLabel: "THREAD SNAPSHOT · 01",
+          xhsTitle: "“One thing that puzzles me about After Friendship”",
+          xhsBody: "We originally watched this show because ‘love’ had been monopolized by romance—friendship matters too. Why does everyone end up shipping them romantically again?",
+          xhsLikes: "1,345",
+          xhsComments: "556 comments",
+          xhsSaves: "☆ Saves hidden",
+          xhsAnonNote: "All poster & commenter handles and IDs removed",
+          dumpBadge: "Raw · 20 mixed items",
+          transformTitle: "Skimming 556 messy replies wastes an afternoon—and @mentions skew every takeaway.",
+          transformSub: "Click the button (or drag the raw dump block here) to strip noise and extract signals.",
+          cleanBtn: "Clean & Extract Signals →",
+          kpiTotal: "Total Samples",
+          kpiEffective: "Effective Voice",
+          kpiNeed: "Unmet Needs",
+          kpiObj: "Objection Risks",
+          kpiNoise: "Noise Stripped",
+          distTitle: "Signal Mix (recomputed live)",
+          guideNeedTitle: "Unmet Need",
+          guideNeedDesc: "High-like gaps signal white space—your highest-converting content angles and positioning hooks.",
+          guideObjTitle: "Objection / Risk",
+          guideObjDesc: "Core pushback points. Copy or sales scripts that force these angles will backfire.",
+          guideSegTitle: "Segmentation",
+          guideSegDesc: "One thread hides distinct audiences. Split messaging rather than running a single script.",
+          guideNoiseTitle: "Noise",
+          guideNoiseDesc: "@mentions, slang nods, and filler inflate vanity metrics. Strip them before sizing real demand.",
+          toggleRules: "Advanced: Edit Tag Rule Dictionary ↓",
+          toggleRulesOpen: "Hide Tag Rule Dictionary ↑",
+          backToRawBtn: "← Compare with Raw Dump",
+          tagNeed: "Unmet Need",
+          tagObjection: "Objection / Risk",
+          tagSegment: "Segmentation",
+          rulesHint: "Separate keywords with commas. Items matching none (or @mentions / filler replies) fall under Noise.",
+          resetRulesBtn: "Reset Defaults",
+          rerunRulesBtn: "Re-run Rules",
+          tabAll: "Effective Signals",
+          tabNeed: "Unmet Need",
+          tabObj: "Objection",
+          tabSeg: "Segment",
+          tabNoise: "Noise",
+          tabL2: "Nested Replies",
+          copied: "Insight summary copied",
+          copySummaryBtn: "Copy Insight Summary",
+          exportCsvBtn: "Export CSV Matrix",
+          colAuthor: "Anonymized Source",
+          colQuote: "Verbatim Quote (matched terms highlighted)",
+          colLikes: "Likes",
+          colTag: "Signal Tag (click to override)",
+          originNote: "Method origin: abstracted from qualitative discourse coding and social-listening noise filtering in real cross-media research. Preset comments are anonymized verbatim Xiaohongshu entries used solely to demonstrate signal extraction, with no fabricated commercial ad metrics.",
+          level1: "Top-level",
+          level2: "Reply",
+          manualLabel: "Manually overridden",
+          restoreBtn: "Mark Segment",
+          noiseExpand: (n) => `Show stripped noise (${n}) ↓`,
+          noiseCollapse: "Hide noise details ↑",
+          noiseLabel: (n) => `${n} noise items collapsed:`,
+          shortTag: { need: "Unmet Need", objection: "Objection", segment: "Segment", noise: "Noise" }
+        }
+      };
+
+      let lang = "zh";
+      let viewMode = "before"; // "before" | "after"
+      let activeFilter = "all";
+      let noiseExpanded = false;
+      let rules = {
+        need: [...DEFAULT_RULES.need],
+        objection: [...DEFAULT_RULES.objection],
+        segment: [...DEFAULT_RULES.segment]
+      };
+      let records = [];
+
+      const el = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function classifyText(text) {
+        const clean = (text || "").trim();
+        const lower = clean.toLowerCase();
+        const findHits = (list) => list.filter((kw) => kw && lower.includes(kw.toLowerCase()));
+
+        const needHits = findHits(rules.need);
+        const objHits = findHits(rules.objection);
+        const segHits = findHits(rules.segment);
+
+        if (objHits.length > 0 && objHits.length >= needHits.length) {
+          return { tag: "objection", matchedKeywords: objHits };
+        }
+        if (needHits.length > 0) {
+          return { tag: "need", matchedKeywords: needHits };
+        }
+        if (segHits.length > 0) {
+          return { tag: "segment", matchedKeywords: segHits };
+        }
+        if (/^@/.test(clean) || clean.length <= 6 || /^(点了|对对对|确实|哈哈|同感|蹲|mark|支持)$/i.test(clean)) {
+          return { tag: "noise", matchedKeywords: /^@/.test(clean) ? [clean] : [] };
+        }
+        return { tag: "segment", matchedKeywords: [] };
+      }
+
+      function initRecords() {
+        records = PRESET_COMMENTS.map((item) => {
+          const res = classifyText(item.text);
+          return { ...item, tag: res.tag, matchedKeywords: res.matchedKeywords, manual: false };
+        });
+      }
+
+      function renderRawDump() {
+        const container = el("rawDumpScroll");
+        const headerLine = `<div class="raw-divider">// EXPORT START · raw_xhs_export.txt · 556 total (showing 20 anonymized sample lines) · encoding: UTF-8 · uncleaned</div>`;
+        const rows = records.map((r, i) => {
+          const cls = r.level === 2 ? "raw-line nested" : "raw-line";
+          const pace = i % 3 === 0 ? " loose" : (i % 2 === 1 ? " tight" : "");
+          const isNoise = r.tag === "noise" ? " noise-raw" : "";
+          const arrow = r.level === 2 ? `<span class="raw-arrow">↳</span>` : "";
+          const loc = lang === "zh" ? r.locZh : r.locEn;
+          const likeTxt = r.likes >= 100
+            ? `<span class="raw-likes-hot">♥${r.likes}</span>`
+            : (r.likes > 0 ? `♥${r.likes}` : `♥—`);
+          return `<div class="${cls}${pace}${isNoise}">${arrow}<span class="raw-meta">[${escapeHtml(r.date)} ${escapeHtml(loc)} · ${likeTxt}]</span> ${escapeHtml(r.text)}</div>`;
+        }).join("");
+        container.innerHTML = headerLine + rows;
+      }
+
+      function highlightQuote(text, tag, keywords) {
+        let html = escapeHtml(text);
+        if (!keywords || !keywords.length) return html;
+        const uniq = [...new Set(keywords)].sort((a, b) => b.length - a.length);
+        const cls = tag === "objection" ? "kw-hit objection" : "kw-hit";
+        uniq.forEach((kw) => {
+          const escKw = escapeHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const re = new RegExp(`(${escKw})`, "gi");
+          html = html.replace(re, `<span class="${cls}">$1</span>`);
+        });
+        return html;
+      }
+
+      function syncRuleInputs() {
+        el("ruleNeed").value = rules.need.join(", ");
+        el("ruleObjection").value = rules.objection.join(", ");
+        el("ruleSegment").value = rules.segment.join(", ");
+      }
+
+      function readRuleInputs() {
+        const parse = (val) => val.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+        rules = {
+          need: parse(el("ruleNeed").value),
+          objection: parse(el("ruleObjection").value),
+          segment: parse(el("ruleSegment").value)
+        };
+      }
+
+      function computeStats() {
+        const total = records.length;
+        const need = records.filter((r) => r.tag === "need").length;
+        const objection = records.filter((r) => r.tag === "objection").length;
+        const segment = records.filter((r) => r.tag === "segment").length;
+        const noise = records.filter((r) => r.tag === "noise").length;
+        const effectiveCount = total - noise;
+        const l2 = records.filter((r) => r.level === 2).length;
+        const effectivePct = total ? Math.round((effectiveCount / total) * 100) : 0;
+        return { total, need, objection, segment, noise, effectiveCount, l2, effectivePct };
+      }
+
+      function setMode(mode, shouldScroll) {
+        viewMode = mode;
+        const isBefore = mode === "before";
+
+        el("modeBeforeBtn").classList.toggle("is-active", isBefore);
+        el("modeBeforeBtn").setAttribute("aria-selected", String(isBefore));
+        el("modeAfterBtn").classList.toggle("is-active", !isBefore);
+        el("modeAfterBtn").setAttribute("aria-selected", String(!isBefore));
+
+        el("beforeView").classList.toggle("is-hidden", !isBefore);
+        el("transformBar").classList.toggle("is-hidden", !isBefore);
+        el("afterView").classList.toggle("is-hidden", isBefore);
+
+        const target = isBefore ? el("beforeView") : el("afterView");
+        target.classList.remove("stage-enter");
+        void target.offsetWidth;
+        target.classList.add("stage-enter");
+
+        updateModeMeta();
+        if (!isBefore) {
+          renderAfter();
+          if (shouldScroll) {
+            el("afterView").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        } else {
+          renderRawDump();
+        }
+      }
+
+      function updateModeMeta() {
+        const t = I18N[lang];
+        const s = computeStats();
+        el("modeMeta").textContent = viewMode === "before"
+          ? t.modeMetaBefore(s.total)
+          : t.modeMetaAfter(s.total, s.effectivePct, s.noise);
+      }
+
+      function renderAfter() {
+        const t = I18N[lang];
+        const s = computeStats();
+        updateModeMeta();
+
+        el("kpiTotal").textContent = String(s.total);
+        el("kpiEffective").textContent = `${s.effectivePct}%`;
+        el("kpiNeed").textContent = String(s.need);
+        el("kpiObj").textContent = String(s.objection);
+        el("kpiNoise").textContent = String(s.noise);
+
+        el("cntAll").textContent = String(s.effectiveCount);
+        el("cntNeed").textContent = String(s.need);
+        el("cntObj").textContent = String(s.objection);
+        el("cntSeg").textContent = String(s.segment);
+        el("cntNoise").textContent = String(s.noise);
+        el("cntL2").textContent = String(s.l2);
+
+        const pct = (n) => (s.total ? ((n / s.total) * 100).toFixed(1) : "0");
+        el("barNeed").style.width = `${pct(s.need)}%`;
+        el("barObj").style.width = `${pct(s.objection)}%`;
+        el("barSeg").style.width = `${pct(s.segment)}%`;
+        el("barNoise").style.width = `${pct(s.noise)}%`;
+        el("distMeta").textContent = `${s.effectiveCount} / ${s.total}`;
+
+        el("distLegend").innerHTML = [
+          { cls: "need", lbl: t.shortTag.need, n: s.need },
+          { cls: "objection", lbl: t.shortTag.objection, n: s.objection },
+          { cls: "segment", lbl: t.shortTag.segment, n: s.segment },
+          { cls: "noise", lbl: t.shortTag.noise, n: s.noise }
+        ].map((g) => `<span class="legend-item"><span class="tag-dot ${g.cls}"></span>${escapeHtml(g.lbl)} ${g.n} (${pct(g.n)}%)</span>`).join("");
+
+        // Sort effective rows by likes descending so high-value signals snap to the top
+        const ordered = [...records].sort((a, b) => b.likes - a.likes);
+        let mainRows;
+        if (activeFilter === "all") {
+          mainRows = ordered.filter((r) => r.tag !== "noise");
+        } else if (activeFilter === "l2") {
+          mainRows = ordered.filter((r) => r.level === 2);
+        } else {
+          mainRows = ordered.filter((r) => r.tag === activeFilter);
+        }
+
+        const tbody = el("tableBody");
+        if (!mainRows.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="padding:28px 12px; color:var(--muted); text-align:center;">—</td></tr>`;
+        } else {
+          tbody.innerHTML = mainRows.map((r, idx) => {
+            const author = lang === "zh" ? r.authorZh : r.authorEn;
+            const levelLbl = r.level === 2 ? t.level2 : t.level1;
+            const levelCls = r.level === 2 ? "level-badge is-l2" : "level-badge";
+            const rowCls = r.tag === "objection" ? "is-obj-row" : "";
+            const quoteHtml = highlightQuote(r.text, r.tag, r.matchedKeywords);
+            const buttons = ["need", "objection", "segment", "noise"].map((tagKey) => {
+              const active = r.tag === tagKey ? `is-active ${tagKey}` : "";
+              return `<button type="button" class="retag-btn ${active}" data-id="${escapeHtml(r.id)}" data-tag="${tagKey}"><span class="tag-dot ${tagKey}"></span>${escapeHtml(t.shortTag[tagKey])}</button>`;
+            }).join("");
+            return `
+              <tr class="${rowCls}">
+                <td class="col-num">${String(idx + 1).padStart(2, "0")}</td>
+                <td class="col-author">
+                  <span class="author-label">${escapeHtml(author)}</span>
+                  <span class="author-meta"><span class="${levelCls}">${escapeHtml(levelLbl)}</span><span>${escapeHtml(r.date)}</span></span>
+                </td>
+                <td class="col-quote"><div class="quote-text">${quoteHtml}</div></td>
+                <td class="col-likes">${r.likes ? r.likes.toLocaleString() : "—"}</td>
+                <td class="col-tag">
+                  <div class="retag-group">${buttons}</div>
+                  ${r.manual ? `<span class="manual-flag">${escapeHtml(t.manualLabel)}</span>` : ""}
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        // Quiet collapsed noise strip on "All" filter
+        const noiseRows = ordered.filter((r) => r.tag === "noise");
+        const showStrip = activeFilter === "all" && noiseRows.length > 0;
+        el("noiseStrip").classList.toggle("is-hidden", !showStrip);
+        if (showStrip) {
+          el("noiseStripChips").innerHTML = `<span>${escapeHtml(t.noiseLabel(noiseRows.length))}</span>` +
+            noiseRows.slice(0, 6).map((nr) => `<span class="noise-chip">${escapeHtml(nr.text)}</span>`).join("");
+          el("toggleNoiseBtn").textContent = noiseExpanded ? t.noiseCollapse : t.noiseExpand(noiseRows.length);
+          el("toggleNoiseBtn").setAttribute("aria-expanded", String(noiseExpanded));
+          el("noiseList").classList.toggle("is-hidden", !noiseExpanded);
+          el("noiseList").innerHTML = noiseRows.map((nr) => {
+            const author = lang === "zh" ? nr.authorZh : nr.authorEn;
+            return `
+              <div class="noise-row">
+                <div class="noise-row-main">
+                  <span>${escapeHtml(author)}</span>
+                  <span class="noise-row-quote">${escapeHtml(nr.text)}</span>
+                </div>
+                <button type="button" class="retag-btn" data-id="${escapeHtml(nr.id)}" data-tag="segment">${escapeHtml(t.restoreBtn)}</button>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      function applyI18n() {
+        const t = I18N[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = t.pageTitle;
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (typeof t[key] === "string") node.textContent = t[key];
+        });
+        el("pasteTextarea").placeholder = t.pastePlaceholder;
+        const rulesOpen = !el("rulesDrawer").classList.contains("is-hidden");
+        el("toggleRulesBtn").textContent = rulesOpen ? t.toggleRulesOpen : t.toggleRules;
+        el("btnZh").classList.toggle("is-active", lang === "zh");
+        el("btnEn").classList.toggle("is-active", lang === "en");
+        updateModeMeta();
+        renderRawDump();
+        if (viewMode === "after") renderAfter();
+      }
+
+      function ingestCustomLines(rawText) {
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+        const base = records.length;
+        lines.forEach((line, idx) => {
+          const text = line.replace(/^["']|["']$/g, "").trim();
+          if (!text) return;
+          const res = classifyText(text);
+          records.push({
+            id: `c_${Date.now()}_${idx}`,
+            level: /^@/.test(text) ? 2 : 1,
+            authorZh: `自定义样本 #${base + idx + 1}`,
+            authorEn: `Custom Row #${base + idx + 1}`,
+            locZh: "自定义",
+            locEn: "Custom",
+            date: "Custom",
+            likes: 0,
+            text,
+            tag: res.tag,
+            matchedKeywords: res.matchedKeywords,
+            manual: false
+          });
+        });
+        el("pasteDrawer").classList.add("is-hidden");
+        el("pasteTextarea").value = "";
+        setMode("after", true);
+      }
+
+      function buildInsightSummary() {
+        const s = computeStats();
+        const noisePct = s.total ? Math.round((s.noise / s.total) * 100) : 0;
+        const topNeed = records.filter((r) => r.tag === "need").sort((a, b) => b.likes - a.likes)[0];
+        const topObj = records.filter((r) => r.tag === "objection").sort((a, b) => b.likes - a.likes)[0];
+        if (lang === "zh") {
+          return [
+            "【评论洞察台摘要｜《关于〈后会友期〉我很疑惑的一点是》】",
+            `样本总数：${s.total} 条｜有效声量占比：${s.effectivePct}%｜已剔除噪点：${s.noise} 条（${noisePct}%）`,
+            `信号分布：需求缺口 ${s.need} 条 / 抵触雷区 ${s.objection} 条 / 人群分化 ${s.segment} 条 / 无效噪点 ${s.noise} 条`,
+            topNeed ? `最高赞需求缺口（${topNeed.likes} 赞）：“${topNeed.text}”` : "最高赞需求缺口：暂无",
+            topObj ? `最高赞抵触雷区（${topObj.likes} 赞）：“${topObj.text}”` : "最高赞抵触雷区：暂无",
+            "动作建议：避开强行炒作单一 CP 话术的逆反雷区，围绕非爱情关系与真实情感表达拆分不同人群沟通口径。"
+          ].join("\n");
+        }
+        return [
+          "[Comment Insights Brief | After Friendship Thread]",
+          `Total Samples: ${s.total} | Effective Voice: ${s.effectivePct}% | Noise Stripped: ${s.noise} (${noisePct}%)`,
+          `Signal Mix: Unmet Need ${s.need} / Objection ${s.objection} / Segment ${s.segment} / Noise ${s.noise}`,
+          topNeed ? `Top Unmet Need (${topNeed.likes} likes): “${topNeed.text}”` : "Top Unmet Need: None",
+          topObj ? `Top Objection Risk (${topObj.likes} likes): “${topObj.text}”` : "Top Objection Risk: None",
+          "Recommended action: avoid forcing single-angle romance tropes that trigger backlash; split messaging by audience stance."
+        ].join("\n");
+      }
+
+      function exportCsv() {
+        const t = I18N[lang];
+        const header = lang === "zh"
+          ? ["序号", "层级", "脱敏来源", "日期", "赞数", "信号归因", "人工改判", "评论原声"]
+          : ["#", "Level", "Anonymized Source", "Date", "Likes", "Signal Tag", "Manual Override", "Verbatim Quote"];
+        const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = records.map((r, i) => [
+          i + 1,
+          r.level === 2 ? t.level2 : t.level1,
+          lang === "zh" ? r.authorZh : r.authorEn,
+          r.date,
+          r.likes,
+          t.shortTag[r.tag],
+          r.manual ? (lang === "zh" ? "是" : "Yes") : (lang === "zh" ? "否" : "No"),
+          r.text
+        ]);
+        const csv = "\uFEFF" + [header, ...rows].map((row) => row.map(escCsv).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "comment-insights-matrix.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Bindings
+      el("btnZh").addEventListener("click", () => { lang = "zh"; applyI18n(); });
+      el("btnEn").addEventListener("click", () => { lang = "en"; applyI18n(); });
+      el("modeBeforeBtn").addEventListener("click", () => setMode("before", false));
+      el("modeAfterBtn").addEventListener("click", () => setMode("after", false));
+      el("cleanBtn").addEventListener("click", () => setMode("after", true));
+      el("backToRawBtn").addEventListener("click", () => setMode("before", false));
+
+      // Drag raw dump into transform bar
+      const dumpPanel = el("rawDumpPanel");
+      const transformBar = el("transformBar");
+      dumpPanel.addEventListener("dragstart", (e) => {
+        dumpPanel.classList.add("is-dragging");
+        e.dataTransfer.setData("text/plain", "raw_dump");
+      });
+      dumpPanel.addEventListener("dragend", () => dumpPanel.classList.remove("is-dragging"));
+      ["dragenter", "dragover"].forEach((evt) => {
+        transformBar.addEventListener(evt, (e) => { e.preventDefault(); transformBar.classList.add("is-drag-target"); });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        transformBar.addEventListener(evt, (e) => { e.preventDefault(); transformBar.classList.remove("is-drag-target"); });
+      });
+      transformBar.addEventListener("drop", (e) => {
+        if (e.dataTransfer.getData("text/plain") === "raw_dump") setMode("after", true);
+      });
+
+      // Paste/upload
+      el("openPasteBtn").addEventListener("click", () => el("pasteDrawer").classList.toggle("is-hidden"));
+      el("closePasteBtn").addEventListener("click", () => el("pasteDrawer").classList.add("is-hidden"));
+      el("triggerFileBtn").addEventListener("click", () => el("fileInput").click());
+      el("fileInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => ingestCustomLines(String(reader.result || ""));
+        reader.readAsText(f, "utf-8");
+        e.target.value = "";
+      });
+      el("importPasteBtn").addEventListener("click", () => ingestCustomLines(el("pasteTextarea").value));
+
+      // Rules dictionary
+      el("toggleRulesBtn").addEventListener("click", () => {
+        const drawer = el("rulesDrawer");
+        const willOpen = drawer.classList.contains("is-hidden");
+        drawer.classList.toggle("is-hidden", !willOpen);
+        el("toggleRulesBtn").setAttribute("aria-expanded", String(willOpen));
+        el("toggleRulesBtn").textContent = willOpen ? I18N[lang].toggleRulesOpen : I18N[lang].toggleRules;
+      });
+      el("resetRulesBtn").addEventListener("click", () => {
+        rules = {
+          need: [...DEFAULT_RULES.need],
+          objection: [...DEFAULT_RULES.objection],
+          segment: [...DEFAULT_RULES.segment]
+        };
+        syncRuleInputs();
+      });
+      el("rerunRulesBtn").addEventListener("click", () => {
+        readRuleInputs();
+        records = records.map((r) => {
+          if (r.manual) return r;
+          const res = classifyText(r.text);
+          return { ...r, tag: res.tag, matchedKeywords: res.matchedKeywords };
+        });
+        renderAfter();
+      });
+
+      // Filters
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderAfter();
+        });
+      });
+
+      // Manual re-tagging (both main table & noise strip)
+      document.getElementById("afterView").addEventListener("click", (e) => {
+        const btn = e.target.closest(".retag-btn");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        const newTag = btn.getAttribute("data-tag");
+        const rec = records.find((r) => r.id === id);
+        if (!rec) return;
+        rec.tag = newTag;
+        rec.manual = true;
+        renderAfter();
+      });
+
+      // Noise strip expand/collapse
+      el("toggleNoiseBtn").addEventListener("click", () => {
+        noiseExpanded = !noiseExpanded;
+        renderAfter();
+      });
+
+      // Copy & export
+      el("copySummaryBtn").addEventListener("click", async () => {
+        const text = buildInsightSummary();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const fb = el("copyFeedback");
+        fb.classList.add("is-visible");
+        setTimeout(() => fb.classList.remove("is-visible"), 2200);
+      });
+      el("exportCsvBtn").addEventListener("click", exportCsv);
+
+      initRecords();
+      syncRuleInputs();
+      applyI18n();
+    })();
+  </script>
+</body>
+</html>

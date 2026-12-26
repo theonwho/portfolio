@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>表格清洗台 — 作品档案</title>
+  <meta name="description" content="纯前端浏览器本地运行的多来源资料核校与上架清洗工具：拖入模拟画廊文件卡即刻体验字段映射、清洗前后对比、行内修订与一键导出。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F6F7;
+      --surface: #ECEEF0;
+      --surface-strong: #E3E6EA;
+      --ink: #121518;
+      --ink-soft: #3F464F;
+      --muted: #5A636E;
+      --tick: #A3ABB4;
+      --hairline: rgba(18, 21, 24, 0.12);
+      --hairline-soft: rgba(18, 21, 24, 0.07);
+      --signal: #D12C20;
+      --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-en: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      --font-sans: var(--font-en), var(--font-zh);
+      --gutter: clamp(20px, 4vw, 56px);
+      --max-w: 1280px;
+      --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[lang="zh-CN"] { --font-sans: "Gotham", "Montserrat", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    html[lang="en"] { --font-sans: "Gotham", "Montserrat", "Helvetica Neue", Arial, "Noto Sans SC", sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.65; overflow-x: clip; }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.022;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: transparent; border: 0; padding: 0; cursor: pointer; }
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Sticky Minimal Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 60; height: 64px;
+      display: flex; align-items: center;
+      background: rgba(245, 246, 247, 0.88);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .header-inner { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .back-link { font-size: 13px; font-weight: 500; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s ease; white-space: nowrap; }
+    .back-link:hover { color: var(--ink); }
+    .lang-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .lang-btn { padding: 2px 4px; color: var(--muted); transition: color 0.2s ease; }
+    .lang-btn.is-active { color: var(--ink); font-weight: 600; }
+    .lang-sep { color: var(--tick); user-select: none; }
+
+    /* Hero + Frictionless Virtual File Intake */
+    .tool-hero { padding: clamp(36px, 5.5vw, 68px) 0 clamp(24px, 3vw, 36px); }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+    .hero-copy { max-width: 68ch; }
+    .index-row { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+    .signal-dot { width: 6px; height: 6px; background: var(--signal); border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .tool-title { margin: 0; font-weight: 400; font-size: clamp(1.85rem, 3.4vw, 2.85rem); color: var(--ink); line-height: 1.28; letter-spacing: -0.02em; }
+    .tool-meta { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+    .tool-lead { margin: 14px 0 0; font-size: 14.5px; line-height: 1.72; color: var(--ink-soft); }
+    .privacy-note { margin: 12px 0 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .privacy-tick { width: 4px; height: 4px; background: var(--tick); border-radius: 50%; display: inline-block; }
+
+    /* Subtle corner upload action */
+    .corner-upload { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 6px 2px; border-bottom: 1px solid var(--hairline); transition: color 0.18s ease, border-color 0.18s ease; white-space: nowrap; }
+    .corner-upload:hover { color: var(--ink); border-bottom-color: var(--ink); }
+    .drop-input { display: none; }
+
+    /* Virtual Cards + Drop Zone Stage */
+    .intake-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .cards-deck {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .vfile-card {
+      background: var(--surface);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      cursor: grab;
+      user-select: none;
+      position: relative;
+      transition: background 0.18s ease, transform 0.22s var(--ease-arch), opacity 0.18s ease;
+    }
+    .vfile-card:hover { background: var(--surface-strong); transform: translateY(-2px); }
+    .vfile-card:active { cursor: grabbing; transform: translateY(0); }
+    .vfile-card.is-dragging { opacity: 0.45; }
+    .vfile-card.is-loaded { background: #E9ECEF; }
+    .vfile-card.is-loaded::after {
+      content: "";
+      position: absolute; top: 14px; right: 14px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--ink);
+    }
+    .vfile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vfile-ext { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .vfile-name { margin: 8px 0 0; font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4; word-break: break-word; }
+    .vfile-issue { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .vfile-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; padding-top: 8px; border-top: 1px solid var(--hairline-soft); }
+    .vfile-hint { color: var(--muted); font-size: 10.5px; }
+
+    /* Minimalist Drop Zone */
+    .intake-drop {
+      background: var(--bg);
+      outline: 1px dashed rgba(18, 21, 24, 0.24);
+      outline-offset: -1px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease, outline-color 0.2s ease;
+    }
+    .intake-drop:hover, .intake-drop.is-drag { background: var(--surface); outline-color: var(--ink); }
+    .intake-drop-title { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--ink); line-height: 1.5; }
+    .intake-drop-sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .intake-drop-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn-primary, .btn-secondary, .btn-text {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 16px; font-size: 12.5px; font-weight: 500;
+      transition: background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: #F5F6F7; }
+    .btn-primary:hover { background: #262B32; }
+    .btn-secondary { background: var(--surface); color: var(--ink); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-strong); }
+    .btn-text { padding: 6px 4px; color: var(--muted); font-size: 12px; }
+    .btn-text:hover { color: var(--ink); }
+
+    .intake-status-bar {
+      margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      min-height: 24px; font-size: 12px; color: var(--muted);
+    }
+    .status-error { color: var(--signal); font-weight: 500; }
+
+    /* Collapsible Mapping Toggle */
+    .mapping-toggle-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .mapping-toggle-btn {
+      font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 0; transition: color 0.18s ease;
+    }
+    .mapping-toggle-btn:hover { color: var(--ink); }
+    .mapping-drawer {
+      margin-top: 14px;
+      background: var(--surface);
+      padding: 20px 22px;
+      animation: softFade 0.25s var(--ease-arch);
+    }
+    .mapping-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; }
+    .map-field { display: flex; flex-direction: column; gap: 5px; }
+    .map-label { font-size: 11px; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; }
+    .map-req { color: var(--signal); font-weight: 600; }
+    .map-select {
+      width: 100%; background: var(--bg); border: 0; border-bottom: 1px solid var(--hairline);
+      padding: 7px 8px; font-size: 12px; color: var(--ink); border-radius: 0;
+    }
+    .map-select:focus { border-bottom-color: var(--ink); outline: none; }
+    .mapping-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline-soft); }
+
+    /* Results Section */
+    .results-section { padding: 28px 0 36px; border-top: 1px solid var(--hairline-soft); }
+    .flash-in { animation: softFlash 0.42s var(--ease-arch); }
+    @keyframes softFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes softFlash {
+      0% { opacity: 0.52; }
+      100% { opacity: 1; }
+    }
+
+    /* Instant Before / After Segmented Switch */
+    .results-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      margin-bottom: 20px;
+    }
+    .ba-switch {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 3px;
+      gap: 2px;
+    }
+    .ba-btn {
+      padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: var(--muted);
+      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+    .ba-btn:hover { color: var(--ink); }
+    .ba-btn.is-active { background: var(--ink); color: #F5F6F7; }
+    .ba-caption { font-size: 12px; color: var(--muted); }
+
+    /* KPI Strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-cell { background: var(--surface); padding: 16px 18px; transition: opacity 0.2s ease; }
+    .kpi-val { display: block; font-size: clamp(1.45rem, 2.2vw, 1.9rem); font-weight: 500; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; margin-bottom: 5px; }
+    .kpi-val.is-alert { color: var(--signal); }
+    .kpi-lbl { display: block; font-size: 11.5px; color: var(--muted); }
+
+    /* Filter Tabs + Export Actions */
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 12px; border-bottom: 1px solid var(--hairline-soft); padding-bottom: 12px;
+    }
+    .filter-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 12px; font-size: 12.5px; color: var(--muted);
+      transition: color 0.18s ease, background 0.18s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.is-active { background: var(--surface-strong); color: var(--ink); font-weight: 500; }
+    .tab-count { margin-left: 4px; font-size: 11px; color: var(--muted); }
+    .export-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .copy-feedback { font-size: 12px; color: var(--ink); font-weight: 500; opacity: 0; transition: opacity 0.22s ease; }
+    .copy-feedback.is-visible { opacity: 1; }
+
+    /* Borderless Editable Table */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; transition: opacity 0.2s ease; }
+    table.qa-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; min-width: 1040px; }
+    .qa-table thead th {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: var(--muted);
+      padding: 11px 10px 9px; border-bottom: 1px solid var(--hairline); white-space: nowrap;
+      background: transparent;
+    }
+    .qa-table tbody tr { border-bottom: 1px solid var(--hairline-soft); transition: background 0.15s ease; }
+    .qa-table tbody tr:hover { background: rgba(236, 238, 240, 0.55); }
+    .qa-table tbody td { padding: 10px 10px; vertical-align: top; color: var(--ink-soft); }
+    .cell-row-num { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; width: 38px; padding-top: 13px !important; }
+    .cell-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 96px; }
+    .cell-wrap.wide { min-width: 150px; }
+    .cell-input-row { display: flex; align-items: center; gap: 6px; }
+    .err-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--signal); flex-shrink: 0; }
+    .cell-raw {
+      display: inline-block; padding: 2px 3px; font-size: 12.5px; color: var(--ink);
+      line-height: 1.45; white-space: pre-wrap; font-variant-numeric: tabular-nums;
+    }
+    .cell-raw.is-blank { color: var(--muted); font-style: italic; font-size: 11.5px; }
+    .cell-raw.is-dirty { background: rgba(18, 21, 24, 0.055); }
+    .cell-input {
+      width: 100%; background: transparent; border: 0; border-bottom: 1px solid transparent;
+      padding: 2px 3px; font-size: 12.5px; color: var(--ink); line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .cell-input:hover { background: rgba(255, 255, 255, 0.72); }
+    .cell-input:focus { background: #FFFFFF; border-bottom-color: var(--ink); outline: none; }
+    .cell-input.is-missing { border-bottom-color: rgba(209, 44, 32, 0.45); background: rgba(209, 44, 32, 0.04); }
+    .cell-diff { font-size: 10.5px; color: var(--muted); line-height: 1.35; padding-left: 3px; word-break: break-word; }
+    .cell-diff .before { text-decoration: line-through; opacity: 0.7; }
+    .cell-diff .arrow { margin: 0 3px; color: var(--tick); }
+    .cell-diff .after { color: var(--ink); font-weight: 500; }
+    .status-col { min-width: 146px; }
+    .status-ok { font-size: 11.5px; color: var(--muted); }
+    .status-raw { font-size: 11.5px; color: var(--muted); }
+    .status-issues { display: flex; flex-direction: column; gap: 3px; }
+    .issue-tag { font-size: 11px; color: var(--signal); display: inline-flex; align-items: center; gap: 5px; line-height: 1.35; }
+    .issue-tag.dup { color: var(--ink); font-weight: 500; }
+
+    .empty-state { background: var(--surface); padding: 42px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+    .is-hidden { display: none !important; }
+
+    /* Quiet Origin Footer */
+    .tool-footer { padding: 36px 0 56px; border-top: 1px solid var(--hairline-soft); margin-top: 24px; }
+    .footer-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .origin-note { max-width: 66ch; margin: 0; font-size: 12.5px; line-height: 1.72; color: var(--muted); }
+    .footer-links { display: flex; align-items: center; gap: 20px; font-size: 13px; white-space: nowrap; }
+    .footer-links a:hover { opacity: 0.7; }
+
+    @media (max-width: 1080px) {
+      .intake-stage { grid-template-columns: 1fr; }
+      .mapping-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .cards-deck { grid-template-columns: 1fr; }
+      .mapping-grid { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-grid { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="back-link" href="./index.html#work-01" data-i18n="backLink">← 返回作品档案</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn is-active" id="btnZh">中文</button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" id="btnEn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="index-row"><span class="signal-dot" aria-hidden="true"></span><span>01</span></div>
+            <h1 class="tool-title" data-i18n="title">表格清洗台</h1>
+            <p class="tool-meta" data-i18n="meta">2026.12 · 工作流工具 · 可交互网页</p>
+            <p class="tool-lead" data-i18n="lead">无需准备真实表格：直接拖拽或点击下方任意模拟画廊文件卡，3 秒查看脏数据自动规整、缺失标红与重复拦截。</p>
+            <p class="privacy-note"><span class="privacy-tick" aria-hidden="true"></span><span data-i18n="privacy">数据仅在本地浏览器处理，不上传任何服务器</span></p>
+          </div>
+          <div>
+            <input type="file" id="fileInput" class="drop-input" accept=".csv,.tsv,.xlsx,.xls,text/csv,text/tab-separated-values" />
+            <button type="button" class="corner-upload" id="uploadCustomBtn" data-i18n="uploadCustom">上传自有 CSV / Excel</button>
+          </div>
+        </div>
+
+        <!-- 3 Draggable Virtual Gallery File Cards + Minimalist Drop Zone -->
+        <div class="intake-stage">
+          <div class="cards-deck" id="virtualCards"></div>
+          <div class="intake-drop" id="dropZone" role="button" tabindex="0">
+            <div>
+              <p class="intake-drop-title" data-i18n="dropTitle">拖入任意模拟文件卡至此，或点此一键全部导入</p>
+              <p class="intake-drop-sub" data-i18n="dropSub">支持逐份叠加测试跨表重复检测，也可一次载入全部 18 条示例拍品。</p>
+            </div>
+            <div class="intake-drop-actions">
+              <button type="button" class="btn-primary" id="loadAllBtn" data-i18n="loadAll">导入全部 3 份示例</button>
+              <button type="button" class="btn-text is-hidden" id="clearBtn" data-i18n="clearData">清空重来</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="intake-status-bar">
+          <div id="inputStatus"></div>
+          <div class="mapping-toggle-row is-hidden" id="mappingToggleRow">
+            <button type="button" class="mapping-toggle-btn" id="toggleMapBtn" aria-expanded="false">
+              <span id="toggleMapArrow">+</span>
+              <span data-i18n="advMapping">高级：调整字段映射</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsed-by-default Column Mapping Drawer -->
+        <div class="mapping-drawer is-hidden" id="mappingDrawer">
+          <div class="mapping-grid" id="mappingGrid"></div>
+          <div class="mapping-actions">
+            <span class="ba-caption" data-i18n="mapHint">调整下拉项将立即重新执行清洗与异常核校。</span>
+            <button type="button" class="btn-secondary" id="rerunBtn" data-i18n="rerunBtn">重新执行核校</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section is-hidden" id="resultsSection">
+      <div class="container">
+        <div class="results-head">
+          <div class="ba-switch" role="tablist" aria-label="Before and After Comparison">
+            <button type="button" role="tab" class="ba-btn" id="modeBeforeBtn" data-mode="before" data-i18n="modeBefore">清洗前（原始脏数据）</button>
+            <button type="button" role="tab" class="ba-btn is-active" id="modeAfterBtn" data-mode="after" data-i18n="modeAfter">清洗后（已规整核校）</button>
+          </div>
+          <span class="ba-caption" id="baCaption"></span>
+        </div>
+
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <div class="toolbar">
+          <div class="filter-tabs" role="tablist" id="filterTabs"></div>
+          <div class="export-actions">
+            <span class="copy-feedback" id="copyFeedback"></span>
+            <button type="button" class="btn-secondary" id="copyFollowupBtn" data-i18n="copyFollowup">复制画廊跟进清单</button>
+            <button type="button" class="btn-secondary" id="exportIssuesBtn" data-i18n="exportIssues">导出异常核对清单 CSV</button>
+            <button type="button" class="btn-primary" id="exportCleanBtn" data-i18n="exportClean">导出上架规范 CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="tableWrap">
+          <table class="qa-table">
+            <thead id="qaHead"></thead>
+            <tbody id="qaBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state is-hidden" id="filterEmpty" data-i18n="filterEmpty">当前筛选条件下无匹配条目。</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tool-footer">
+    <div class="container footer-grid">
+      <p class="origin-note" data-i18n="originNote">方法来源：本工具抽象自 2024 年当代艺术线下拍卖实习中的多画廊拍品收集、资料核校与线上同步上架流程。不上传任何真实业务数据，示例均为脱敏模拟拍品。</p>
+      <div class="footer-links">
+        <a href="./index.html#work-01" data-i18n="backLink">← 返回作品档案</a>
+        <a href="mailto:theonwho@outlook.com">theonwho@outlook.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const FIELDS = [
+        { key: "lot_id",     required: true,  zh: "图录号 / SKU",      en: "Lot ID / SKU",      aliases: ["lot_id","lotid","lot","sku","id","编号","图录号","拍品编号","货号","编号/sku"] },
+        { key: "lot_title",  required: true,  zh: "拍品 / 商品名称",   en: "Title / Name",      aliases: ["lot_title","title","name","作品名称","拍品名称","名称","商品名称","标题","拍品"] },
+        { key: "gallery",    required: true,  zh: "来源画廊 / 供应商", en: "Gallery / Vendor",  aliases: ["gallery","vendor","source","supplier","画廊","来源画廊","供应商","来源","机构"] },
+        { key: "medium",     required: true,  zh: "材质 / 品类",       en: "Medium / Category", aliases: ["medium","material","category","材质","媒介","媒介/材质","品类","材料","工艺"] },
+        { key: "dimensions", required: true,  zh: "尺寸规格",          en: "Dimensions",        aliases: ["dimensions","dimension","size","dim","尺寸","规格尺寸","尺寸规格","规格","大小"] },
+        { key: "year",       required: true,  zh: "年份 / 年代",       en: "Year",              aliases: ["year","date","创作年份","年份","年代","创作时间"] },
+        { key: "price",      required: true,  zh: "参考价 / 起拍价 RMB", en: "Price (RMB)",     aliases: ["price","estimate","reserve","amount","估价","参考价","起拍价","价格","估价（元）","估价(元)","价格(元)"] },
+        { key: "image_ref",  required: true,  zh: "图片编号 / 链接",   en: "Image Ref / URL",   aliases: ["image_ref","image","img","photo","主图编号","图片编号","图片","图片链接","主图","图档"] }
+      ];
+
+      // 3 Interactive Virtual Gallery File Cards (6 lots each = 18 lots total)
+      const SAMPLE_HEADERS = ["编号/SKU ", " 作品名称", "画廊", "媒介/材质", "规格尺寸", "创作年份", "估价（元）", "主图编号"];
+      const VIRTUAL_PACKS = [
+        {
+          id: "qinghe",
+          ext: "XLSX",
+          name: "青禾画廊_秋拍终版_v3.xlsx",
+          zhSummary: "价格混乱（12万 / ¥85,000 / 待定）、缺少主图",
+          enSummary: "Messy prices (12万 / ¥85,000 / TBD), missing image ref",
+          zhLots: "6 条拍品",
+          enLots: "6 lots",
+          rows: [
+            ["QH-001", "午后光影", "青禾画廊", "布面油画", "60 × 80 cm", "2023年", "12万", "QH_001.jpg"],
+            ["QH-002", "海边石阶", "青禾画廊", "亚克力综合材料", "45x60cm", "2022", "¥85,000", "QH_002.jpg"],
+            ["QH-003", "夜航船", "青禾画廊", "铜版画", "40 x 55 CM", "2019", "待定", "QH_003.jpg"],
+            ["QH-004", "玻璃器皿与橘子", "青禾画廊", "布面油画", "80×100 cm", "2022", "150000元", ""],
+            ["QH-005", "绿荫走廊", "青禾画廊", "布面油画", "100 × 80 cm", "2023", "26万", "QH_005.jpg"],
+            ["QH-006", "赤陶罐", "青禾画廊", "高温陶艺", "22x22x35cm", "2024", "面议", "待补"]
+          ]
+        },
+        {
+          id: "mobai",
+          ext: "CSV",
+          name: "墨白空间_拍品清单.csv",
+          zhSummary: "尺寸不一（45x60cm / 60*45）、全角空格、缺年份材质",
+          enSummary: "Mixed dimensions (45x60cm / 60*45), full-width spaces, missing year/medium",
+          zhLots: "6 条拍品",
+          enLots: "6 lots",
+          rows: [
+            ["MB-001", "静物 No.3", "墨白空间", "　纸本水墨　", "45x60cm", "2021", "48,000", "MB_001.jpg"],
+            ["MB-002", "山居秋瞑", "墨白空间", "宣纸设色", "60*45", "2020", "68,000", "MB_002.jpg"],
+            ["MB-003", "折影 07", "墨白空间", "", "35 × 45 × 3cm", "2021", "32,000", "MB_003.jpg"],
+            ["MB-004", "浮光", "墨白空间", "丝网版画", "50x70", "", "12,500", "MB_004.jpg"],
+            ["MB-005", "雾港", "墨白空间", "　布面丙烯", "９０×１２０ｃｍ", "不详", "11.5万", "MB_005.jpg"],
+            ["MB-006", "风过芦苇", "墨白空间", "绢本水墨", "约一米宽", "2018", "95,000", "MB_006.jpg"]
+          ]
+        },
+        {
+          id: "nanan",
+          ext: "TSV",
+          name: "南岸艺术_补充条目.tsv",
+          zhSummary: "重复 SKU / 标题冲突、画廊简称不一、缺价格",
+          enSummary: "Duplicate SKU/title conflicts, gallery naming drift, missing price",
+          zhLots: "6 条拍品",
+          enLots: "6 lots",
+          rows: [
+            ["NA-004", "无题（蓝调）", "南岸艺术", "布面丙烯", "50x70cm", "2024", "8.5万", "NA_004.jpg"],
+            ["NA-004", "无题（蓝调 II）", "南岸", "布面丙烯", "50 × 70 cm", "2024", "￥45,000", "NA_004B.jpg"],
+            ["NA-008", "静物No.3", "南岸艺术", "纸本铅笔", "30x40cm", "2023", "18000元", "NA_008.jpg"],
+            ["NA-010", "城市黄昏", "南岸艺术中心", "银盐摄影", "60x90 cm", "2020", "24,000", "NA_010.jpg"],
+            ["NA-015", "白昼梦", "南岸艺术", "木板坦培拉", "40x50cm", "2022", "", "NA_015.jpg"],
+            ["NA-016", "空椅", "南岸艺术", "布面油画", "70 x 90 cm", "2023", "¥98,000", "https://example.com/na016.jpg"]
+          ]
+        }
+      ];
+
+      const I18N = {
+        zh: {
+          backLink: "← 返回作品档案",
+          title: "表格清洗台",
+          meta: "2026.12 · 工作流工具 · 可交互网页",
+          lead: "无需准备真实表格：直接拖拽或点击下方任意模拟画廊文件卡，3 秒查看脏数据自动规整、缺失标红与重复拦截。",
+          privacy: "数据仅在本地浏览器处理，不上传任何服务器",
+          uploadCustom: "上传自有 CSV / Excel",
+          dropTitle: "拖入任意模拟文件卡至此，或点此一键全部导入",
+          dropSub: "支持逐份叠加测试跨表重复检测，也可一次载入全部 18 条示例拍品。",
+          loadAll: "导入全部 3 份示例",
+          clearData: "清空重来",
+          advMapping: "高级：调整字段映射",
+          mapHint: "调整下拉项将立即重新执行清洗与异常核校。",
+          rerunBtn: "重新执行核校",
+          modeBefore: "清洗前（原始脏数据）",
+          modeAfter: "清洗后（已规整核校）",
+          baBeforeCap: "当前展示原始提交值（保留全角空格、混乱价格与尺寸，未标红核校）。",
+          baAfterCap: "当前展示规整结果（点击任意单元格可直接修改，统计实时重算）。",
+          copyFollowup: "复制画廊跟进清单",
+          exportIssues: "导出异常核对清单 CSV",
+          exportClean: "导出上架规范 CSV",
+          filterEmpty: "当前筛选条件下无匹配条目。",
+          originNote: "方法来源：本工具抽象自 2024 年当代艺术线下拍卖实习中的多画廊拍品收集、资料核校与线上同步上架流程。不上传任何真实业务数据，示例均为脱敏模拟拍品。",
+          unmapped: "— 未映射 —",
+          reqMark: "必填",
+          cardDragHint: "拖拽 / 点击导入",
+          cardLoadedHint: "已载入",
+          statusLoaded: (names, n) => `已导入 ${names}，共 ${n} 条记录。`,
+          statusCustom: (name, n) => `已读取本地文件「${name}」，共 ${n} 条记录。`,
+          statusAutoExpand: "（部分表头无法自动确认，已为你展开字段映射）",
+          xlsxLoading: "正在按需加载 SheetJS 解析 .xlsx 文件…",
+          xlsxError: "未能加载 XLSX 解析器（可能处于离线环境）。请将表格另存为 CSV 后上传。",
+          parseError: "未能识别文件内容，请检查是否为有效 CSV / TSV。",
+          kpiTotal: "总条目",
+          kpiReady: "可直接上架",
+          kpiFlagged: "待人工核查",
+          kpiFixed: "自动修复项",
+          kpiDup: "疑似重复",
+          kpiDirty: "待规整脏字段",
+          tabAll: "全部",
+          tabIssues: "仅看异常",
+          tabFixed: "已自动修复",
+          tabDup: "疑似重复",
+          colStatus: "核校状态",
+          statusOk: "可上架",
+          statusUnchecked: "未核校",
+          blankVal: "（空）",
+          issueMissing: (lbl) => `缺少${lbl}`,
+          issuePrice: "价格无法解析",
+          issueDim: "尺寸格式异常",
+          issueYear: "年份待确认",
+          issueImg: "图片待补/无效",
+          issueDupId: "图录号重复",
+          issueDupTitle: "名称疑似重复",
+          copiedOk: "已复制跟进清单",
+          noIssuesToCopy: "当前无异常条目需要跟进",
+          followupHeader: "【画廊资料跟进清单】\n请核对并补充以下拍品信息：",
+          csvIssueCol: "异常原因"
+        },
+        en: {
+          backLink: "← Back to archive",
+          title: "Sheet Cleaner",
+          meta: "2026.12 · Workflow Tool · Interactive Web App",
+          lead: "No file needed. Drag or click any sample gallery file card below to watch dirty listings get normalized, flagged, and ready for export in seconds.",
+          privacy: "Processed locally in your browser. Nothing is uploaded.",
+          uploadCustom: "Upload your CSV / Excel",
+          dropTitle: "Drop any sample card here, or click to load all 3",
+          dropSub: "Stack cards one by one to test cross-file duplicate checks, or load all 18 lots at once.",
+          loadAll: "Load All 3 Samples",
+          clearData: "Reset",
+          advMapping: "Advanced: Column mapping",
+          mapHint: "Changing any dropdown re-runs cleaning and QA immediately.",
+          rerunBtn: "Re-run QA",
+          modeBefore: "Before (Raw Dirty Data)",
+          modeAfter: "After (Cleaned & Verified)",
+          baBeforeCap: "Showing original raw inputs verbatim (messy prices, dimensions, full-width spaces).",
+          baAfterCap: "Showing normalized output. Click any cell to edit inline and recalculate KPIs live.",
+          copyFollowup: "Copy Gallery Follow-up",
+          exportIssues: "Export Issues CSV",
+          exportClean: "Export Clean CSV",
+          filterEmpty: "No rows match the current filter.",
+          originNote: "Origin: Abstracts the multi-gallery lot intake, QA, and listing workflow from a 2024 contemporary art auction internship. No real business data is uploaded; sample rows are synthetic.",
+          unmapped: "— Unmapped —",
+          reqMark: "Req",
+          cardDragHint: "Drag / click to load",
+          cardLoadedHint: "Loaded",
+          statusLoaded: (names, n) => `Loaded ${names} (${n} total rows).`,
+          statusCustom: (name, n) => `Loaded local file "${name}" (${n} rows).`,
+          statusAutoExpand: " (low mapping confidence — column mapper expanded)",
+          xlsxLoading: "Loading SheetJS on demand to parse .xlsx…",
+          xlsxError: "Could not load the XLSX parser (possibly offline). Please export as CSV and upload.",
+          parseError: "Could not parse the file. Please check that it is a valid CSV or TSV.",
+          kpiTotal: "Total Rows",
+          kpiReady: "Ready to List",
+          kpiFlagged: "Needs Review",
+          kpiFixed: "Auto-Cleaned Fields",
+          kpiDup: "Suspected Duplicates",
+          kpiDirty: "Dirty Fields Detected",
+          tabAll: "All",
+          tabIssues: "Flagged",
+          tabFixed: "Auto-Cleaned",
+          tabDup: "Duplicates",
+          colStatus: "QA Status",
+          statusOk: "Ready",
+          statusUnchecked: "Raw",
+          blankVal: "(blank)",
+          issueMissing: (lbl) => `Missing ${lbl}`,
+          issuePrice: "Unparseable price",
+          issueDim: "Unparseable dimensions",
+          issueYear: "Year unverified",
+          issueImg: "Image missing/invalid",
+          issueDupId: "Duplicate Lot ID",
+          issueDupTitle: "Suspected duplicate title",
+          copiedOk: "Copied follow-up list",
+          noIssuesToCopy: "No flagged rows to follow up",
+          followupHeader: "[Gallery Follow-up Checklist]\nPlease confirm or supply the following missing/invalid items:",
+          csvIssueCol: "Issue Reason"
+        }
+      };
+
+      let lang = "zh";
+      let rawHeaders = [];
+      let rawRows = [];
+      let colMap = {};
+      let activeFilter = "all";
+      let viewMode = "after"; // "before" | "after"
+      let mappingOpen = false;
+      let loadedPackIds = new Set();
+      let sourceType = null; // "virtual" | "custom"
+      let customFileName = "";
+      let autoExpandedNote = false;
+      let records = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      // ----- Helpers -----
+      function toHalfWidth(str) {
+        return String(str || "")
+          .replace(/[\u3000]/g, " ")
+          .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+          .replace(/￥/g, "¥");
+      }
+      function cleanSpaces(str) {
+        return toHalfWidth(str).replace(/\s+/g, " ").trim();
+      }
+      function normalizeHeader(h) {
+        return cleanSpaces(h).toLowerCase().replace(/[()（）_\-\s]/g, "");
+      }
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // ----- Native CSV/TSV parser -----
+      function parseDelimited(text) {
+        const clean = text.replace(/^\uFEFF/, "");
+        const firstLine = clean.split(/\r?\n/, 1)[0] || "";
+        const delimiter = (firstLine.split("\t").length > firstLine.split(",").length) ? "\t" : ",";
+        const rows = [];
+        let row = [], field = "", inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i], next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { field += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else field += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === delimiter) { row.push(field); field = ""; }
+            else if (ch === "\r" && next === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; }
+            else if (ch === "\n" || ch === "\r") { row.push(field); rows.push(row); row = []; field = ""; }
+            else field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+        return rows.filter((r) => r.some((c) => String(c).trim() !== ""));
+      }
+
+      // ----- Auto Column Mapping -----
+      function autoMapColumns(headers) {
+        const map = {};
+        const used = new Set();
+        let matched = 0;
+        FIELDS.forEach((f) => {
+          const targetAliases = f.aliases.map((a) => normalizeHeader(a));
+          let matchIdx = -1;
+          for (let i = 0; i < headers.length; i++) {
+            if (used.has(i)) continue;
+            if (targetAliases.includes(normalizeHeader(headers[i]))) { matchIdx = i; break; }
+          }
+          if (matchIdx === -1) {
+            for (let i = 0; i < headers.length; i++) {
+              if (used.has(i)) continue;
+              const nh = normalizeHeader(headers[i]);
+              if (nh && targetAliases.some((a) => a.length >= 2 && (nh.includes(a) || a.includes(nh)))) {
+                matchIdx = i; break;
+              }
+            }
+          }
+          map[f.key] = matchIdx;
+          if (matchIdx !== -1) { used.add(matchIdx); matched++; }
+        });
+        return { map, matched };
+      }
+
+      // ----- Cleaners -----
+      function cleanPrice(raw) {
+        const trimmed = cleanSpaces(raw);
+        if (!trimmed) return { value: "", error: "missing", changed: false };
+        if (/^(待定|面议|询价|tbd|tba|n\/a|-|—|暂无)$/i.test(trimmed)) {
+          return { value: trimmed, error: "invalid_price", changed: trimmed !== String(raw) };
+        }
+        let s = trimmed.replace(/[¥$,RMB,CNY,元\s]/gi, "");
+        let mult = 1;
+        if (/万$/.test(s)) { mult = 10000; s = s.replace(/万$/, ""); }
+        else if (/w$/i.test(s)) { mult = 10000; s = s.replace(/w$/i, ""); }
+        else if (/千$/.test(s)) { mult = 1000; s = s.replace(/千$/, ""); }
+        if (/^\d+(\.\d+)?$/.test(s)) {
+          const num = Math.round(parseFloat(s) * mult);
+          if (num > 0) {
+            const out = String(num);
+            return { value: out, error: null, changed: out !== String(raw) };
+          }
+        }
+        return { value: trimmed, error: "invalid_price", changed: trimmed !== String(raw) };
+      }
+
+      function cleanDimensions(raw) {
+        const trimmed = cleanSpaces(raw);
+        if (!trimmed) return { value: "", error: "missing", changed: false };
+        const norm = trimmed.replace(/厘米|公分/g, "cm").replace(/CM/gi, "cm").replace(/[×xX＊*]/g, "x");
+        const m = norm.match(/^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)(?:\s*x\s*(\d+(?:\.\d+)?))?\s*(cm|mm|m)?$/i);
+        if (m) {
+          const unit = (m[4] || "cm").toLowerCase();
+          const parts = [m[1], m[2]];
+          if (m[3]) parts.push(m[3]);
+          const out = `${parts.join(" × ")} ${unit}`;
+          return { value: out, error: null, changed: out !== String(raw) };
+        }
+        return { value: trimmed, error: "invalid_dim", changed: trimmed !== String(raw) };
+      }
+
+      function cleanYear(raw) {
+        const trimmed = cleanSpaces(raw);
+        if (!trimmed) return { value: "", error: "missing", changed: false };
+        if (/^(不详|未知|待定|tbd|unknown|n\/a|-|—)$/i.test(trimmed)) {
+          return { value: trimmed, error: "invalid_year", changed: trimmed !== String(raw) };
+        }
+        const stripped = trimmed.replace(/年$/, "").trim();
+        if (/^\d{4}$/.test(stripped)) {
+          const y = parseInt(stripped, 10);
+          if (y >= 1800 && y <= 2030) return { value: stripped, error: null, changed: stripped !== String(raw) };
+        }
+        if (/^\d{4}\s*[-–~]\s*\d{4}$/.test(stripped)) {
+          return { value: stripped.replace(/\s*[-–~]\s*/, "–"), error: null, changed: true };
+        }
+        return { value: trimmed, error: "invalid_year", changed: trimmed !== String(raw) };
+      }
+
+      function cleanImageRef(raw) {
+        const trimmed = cleanSpaces(raw);
+        if (!trimmed) return { value: "", error: "missing", changed: false };
+        if (/^(待补|缺图|无|tbd|n\/a|none|-|—)$/i.test(trimmed)) {
+          return { value: trimmed, error: "invalid_img", changed: trimmed !== String(raw) };
+        }
+        if (/^https?:\/\/\S+$/i.test(trimmed) || /^[\w\-.\/]+\.(jpe?g|png|webp|tif|tiff|heic)$/i.test(trimmed)) {
+          return { value: trimmed, error: null, changed: trimmed !== String(raw) };
+        }
+        return { value: trimmed, error: "invalid_img", changed: trimmed !== String(raw) };
+      }
+
+      function buildRecords() {
+        records = rawRows.map((rowArr, idx) => {
+          const fields = {};
+          FIELDS.forEach((f) => {
+            const cIdx = colMap[f.key];
+            const original = (cIdx !== undefined && cIdx >= 0 && rowArr[cIdx] !== undefined) ? String(rowArr[cIdx]) : "";
+            fields[f.key] = { original, value: original, changed: false, error: null, manualOverride: false };
+          });
+          return { rowIndex: idx + 1, fields, issues: [], isDup: false, hasAutoFix: false, hasError: false };
+        });
+        runQA(true);
+      }
+
+      function runQA(applyCleaners) {
+        const idCounts = {};
+        const titleCounts = {};
+        records.forEach((rec) => {
+          rec.issues = [];
+          rec.hasAutoFix = false;
+          FIELDS.forEach((f) => {
+            const cell = rec.fields[f.key];
+            const src = applyCleaners ? cell.original : cell.value;
+            let res;
+            if (f.key === "price") res = cleanPrice(src);
+            else if (f.key === "dimensions") res = cleanDimensions(src);
+            else if (f.key === "year") res = cleanYear(src);
+            else if (f.key === "image_ref") res = cleanImageRef(src);
+            else {
+              const cleaned = cleanSpaces(src);
+              res = { value: cleaned, error: cleaned ? null : "missing", changed: cleaned !== src };
+            }
+            cell.value = res.value;
+            cell.changed = applyCleaners ? res.changed : (cell.original !== cell.value && !cell.manualOverride);
+            cell.error = res.error;
+            if (cell.changed) rec.hasAutoFix = true;
+          });
+          const nid = cleanSpaces(rec.fields.lot_id.value).toUpperCase();
+          if (nid) idCounts[nid] = (idCounts[nid] || 0) + 1;
+          const nt = cleanSpaces(rec.fields.lot_title.value).toLowerCase().replace(/\s+/g, "");
+          if (nt) titleCounts[nt] = (titleCounts[nt] || 0) + 1;
+        });
+
+        records.forEach((rec) => {
+          rec.isDup = false;
+          FIELDS.forEach((f) => {
+            if (rec.fields[f.key].error) rec.issues.push({ type: rec.fields[f.key].error, field: f.key });
+          });
+          const nid = cleanSpaces(rec.fields.lot_id.value).toUpperCase();
+          if (nid && idCounts[nid] > 1) { rec.isDup = true; rec.issues.push({ type: "dup_id", field: "lot_id" }); }
+          const nt = cleanSpaces(rec.fields.lot_title.value).toLowerCase().replace(/\s+/g, "");
+          if (nt && titleCounts[nt] > 1) { rec.isDup = true; rec.issues.push({ type: "dup_title", field: "lot_title" }); }
+          rec.hasError = rec.issues.length > 0;
+        });
+      }
+
+      function issueText(issue) {
+        const d = I18N[lang];
+        if (issue.type === "missing") {
+          const f = FIELDS.find((x) => x.key === issue.field);
+          return d.issueMissing(f ? f[lang] : issue.field);
+        }
+        if (issue.type === "invalid_price") return d.issuePrice;
+        if (issue.type === "invalid_dim") return d.issueDim;
+        if (issue.type === "invalid_year") return d.issueYear;
+        if (issue.type === "invalid_img") return d.issueImg;
+        if (issue.type === "dup_id") return d.issueDupId;
+        if (issue.type === "dup_title") return d.issueDupTitle;
+        return issue.type;
+      }
+
+      // ----- Virtual File Cards Rendering -----
+      function renderVirtualCards() {
+        const d = I18N[lang];
+        $("virtualCards").innerHTML = VIRTUAL_PACKS.map((p) => {
+          const loaded = loadedPackIds.has(p.id);
+          return `
+            <div class="vfile-card${loaded ? " is-loaded" : ""}" draggable="true" data-pack-id="${p.id}" role="button" tabindex="0">
+              <div>
+                <div class="vfile-top"><span class="vfile-ext">${p.ext}</span></div>
+                <p class="vfile-name">${escapeHtml(p.name)}</p>
+              </div>
+              <p class="vfile-issue">${escapeHtml(lang === "zh" ? p.zhSummary : p.enSummary)}</p>
+              <div class="vfile-foot">
+                <span>${escapeHtml(lang === "zh" ? p.zhLots : p.enLots)}</span>
+                <span class="vfile-hint">${escapeHtml(loaded ? d.cardLoadedHint : d.cardDragHint)}</span>
+              </div>
+            </div>`;
+        }).join("");
+
+        $("virtualCards").querySelectorAll(".vfile-card").forEach((card) => {
+          const pid = card.getAttribute("data-pack-id");
+          card.addEventListener("click", () => addVirtualPack(pid));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addVirtualPack(pid); }
+          });
+          card.addEventListener("dragstart", (e) => {
+            card.classList.add("is-dragging");
+            e.dataTransfer.setData("text/plain", "virtual:" + pid);
+            e.dataTransfer.effectAllowed = "copy";
+          });
+          card.addEventListener("dragend", () => card.classList.remove("is-dragging"));
+        });
+      }
+
+      function addVirtualPack(packId) {
+        const pack = VIRTUAL_PACKS.find((p) => p.id === packId);
+        if (!pack) return;
+        if (sourceType !== "virtual") {
+          rawHeaders = SAMPLE_HEADERS.slice();
+          rawRows = [];
+          loadedPackIds.clear();
+          sourceType = "virtual";
+          customFileName = "";
+          autoExpandedNote = false;
+          mappingOpen = false;
+        }
+        if (!loadedPackIds.has(packId)) {
+          loadedPackIds.add(packId);
+          rawRows = rawRows.concat(pack.rows.map((r) => r.slice()));
+        }
+        const res = autoMapColumns(rawHeaders);
+        colMap = res.map;
+        viewMode = "after";
+        activeFilter = "all";
+        buildRecords();
+        renderAll(true);
+      }
+
+      function loadAllVirtualPacks() {
+        rawHeaders = SAMPLE_HEADERS.slice();
+        rawRows = [];
+        loadedPackIds.clear();
+        VIRTUAL_PACKS.forEach((p) => {
+          loadedPackIds.add(p.id);
+          rawRows = rawRows.concat(p.rows.map((r) => r.slice()));
+        });
+        sourceType = "virtual";
+        customFileName = "";
+        autoExpandedNote = false;
+        mappingOpen = false;
+        colMap = autoMapColumns(rawHeaders).map;
+        viewMode = "after";
+        activeFilter = "all";
+        buildRecords();
+        renderAll(true);
+      }
+
+      function clearAll() {
+        rawHeaders = []; rawRows = []; colMap = {}; records = [];
+        loadedPackIds.clear(); sourceType = null; customFileName = "";
+        autoExpandedNote = false; mappingOpen = false; viewMode = "after";
+        $("fileInput").value = "";
+        $("resultsSection").classList.add("is-hidden");
+        $("mappingToggleRow").classList.add("is-hidden");
+        $("mappingDrawer").classList.add("is-hidden");
+        $("clearBtn").classList.add("is-hidden");
+        $("inputStatus").textContent = "";
+        renderVirtualCards();
+      }
+
+      function renderMapping() {
+        const d = I18N[lang];
+        $("mappingGrid").innerHTML = FIELDS.map((f) => {
+          const opts = [`<option value="-1">${escapeHtml(d.unmapped)}</option>`]
+            .concat(rawHeaders.map((h, i) =>
+              `<option value="${i}"${colMap[f.key] === i ? " selected" : ""}>${escapeHtml(h || `Col ${i + 1}`)}</option>`
+            )).join("");
+          return `
+            <label class="map-field">
+              <span class="map-label"><span>${escapeHtml(f[lang])}</span>${f.required ? `<span class="map-req">${escapeHtml(d.reqMark)}</span>` : ""}</span>
+              <select class="map-select" data-field-key="${f.key}">${opts}</select>
+            </label>`;
+        }).join("");
+
+        $("mappingGrid").querySelectorAll(".map-select").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            colMap[sel.getAttribute("data-field-key")] = parseInt(sel.value, 10);
+            buildRecords();
+            renderDashboard(true);
+          });
+        });
+        $("mappingDrawer").classList.toggle("is-hidden", !mappingOpen);
+        $("toggleMapBtn").setAttribute("aria-expanded", String(mappingOpen));
+        $("toggleMapArrow").textContent = mappingOpen ? "−" : "+";
+      }
+
+      function computeStats() {
+        const total = records.length;
+        const flagged = records.filter((r) => r.hasError).length;
+        const ready = total - flagged;
+        const dup = records.filter((r) => r.isDup).length;
+        let autoFixedFields = 0;
+        records.forEach((r) => {
+          FIELDS.forEach((f) => { if (r.fields[f.key].changed) autoFixedFields++; });
+        });
+        const fixedRows = records.filter((r) => r.hasAutoFix).length;
+        return { total, ready, flagged, autoFixedFields, fixedRows, dup };
+      }
+
+      function renderKPIs() {
+        const d = I18N[lang];
+        const s = computeStats();
+        const items = viewMode === "before"
+          ? [
+              { v: s.total, l: d.kpiTotal, alert: false },
+              { v: s.autoFixedFields, l: d.kpiDirty, alert: s.autoFixedFields > 0 },
+              { v: s.flagged, l: d.kpiFlagged, alert: s.flagged > 0 },
+              { v: s.dup, l: d.kpiDup, alert: s.dup > 0 },
+              { v: "—", l: d.kpiReady, alert: false }
+            ]
+          : [
+              { v: s.total, l: d.kpiTotal, alert: false },
+              { v: s.ready, l: d.kpiReady, alert: false },
+              { v: s.flagged, l: d.kpiFlagged, alert: s.flagged > 0 },
+              { v: s.autoFixedFields, l: d.kpiFixed, alert: false },
+              { v: s.dup, l: d.kpiDup, alert: s.dup > 0 }
+            ];
+        $("kpiStrip").innerHTML = items.map((it) => `
+          <div class="kpi-cell">
+            <span class="kpi-val${it.alert ? " is-alert" : ""}">${it.v}</span>
+            <span class="kpi-lbl">${escapeHtml(it.l)}</span>
+          </div>`).join("");
+      }
+
+      function renderTabs() {
+        const d = I18N[lang];
+        const s = computeStats();
+        const tabs = [
+          { id: "all", label: d.tabAll, count: s.total },
+          { id: "issues", label: d.tabIssues, count: s.flagged },
+          { id: "fixed", label: d.tabFixed, count: s.fixedRows },
+          { id: "dup", label: d.tabDup, count: s.dup }
+        ];
+        $("filterTabs").innerHTML = tabs.map((t) => `
+          <button type="button" role="tab" class="tab-btn${activeFilter === t.id ? " is-active" : ""}" data-filter="${t.id}" aria-selected="${activeFilter === t.id}">
+            ${escapeHtml(t.label)}<span class="tab-count">${t.count}</span>
+          </button>`).join("");
+        $("filterTabs").querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.getAttribute("data-filter");
+            renderTabs();
+            renderTable();
+          });
+        });
+      }
+
+      function getFilteredRecords() {
+        if (activeFilter === "issues") return records.filter((r) => r.hasError);
+        if (activeFilter === "fixed") return records.filter((r) => r.hasAutoFix);
+        if (activeFilter === "dup") return records.filter((r) => r.isDup);
+        return records;
+      }
+
+      function renderTable() {
+        const d = I18N[lang];
+        $("qaHead").innerHTML = `
+          <tr>
+            <th>#</th>
+            ${FIELDS.map((f) => `<th>${escapeHtml(f[lang])}</th>`).join("")}
+            <th>${escapeHtml(d.colStatus)}</th>
+          </tr>`;
+
+        const list = getFilteredRecords();
+        if (!list.length) {
+          $("tableWrap").classList.add("is-hidden");
+          $("filterEmpty").classList.remove("is-hidden");
+          return;
+        }
+        $("tableWrap").classList.remove("is-hidden");
+        $("filterEmpty").classList.add("is-hidden");
+
+        if (viewMode === "before") {
+          $("qaBody").innerHTML = list.map((rec) => {
+            const cells = FIELDS.map((f) => {
+              const c = rec.fields[f.key];
+              const isBlank = !c.original || c.original.trim() === "";
+              const isDirty = c.changed || !!c.error;
+              const wide = (f.key === "lot_title" || f.key === "image_ref") ? " wide" : "";
+              return `<td><div class="cell-wrap${wide}"><span class="cell-raw${isBlank ? " is-blank" : ""}${isDirty && !isBlank ? " is-dirty" : ""}">${isBlank ? escapeHtml(d.blankVal) : escapeHtml(c.original)}</span></div></td>`;
+            }).join("");
+            return `<tr><td class="cell-row-num">${String(rec.rowIndex).padStart(2, "0")}</td>${cells}<td class="status-col"><span class="status-raw">${escapeHtml(d.statusUnchecked)}</span></td></tr>`;
+          }).join("");
+          return;
+        }
+
+        $("qaBody").innerHTML = list.map((rec) => {
+          const cells = FIELDS.map((f) => {
+            const c = rec.fields[f.key];
+            const isDupField = rec.issues.some((i) => (i.type === "dup_id" && f.key === "lot_id") || (i.type === "dup_title" && f.key === "lot_title"));
+            const hasErr = !!c.error || isDupField;
+            const wide = (f.key === "lot_title" || f.key === "image_ref") ? " wide" : "";
+            const diffHtml = (c.changed && c.original !== c.value)
+              ? `<div class="cell-diff"><span class="before">${escapeHtml(c.original)}</span><span class="arrow">→</span><span class="after">${escapeHtml(c.value)}</span></div>`
+              : "";
+            return `
+              <td>
+                <div class="cell-wrap${wide}">
+                  <div class="cell-input-row">
+                    ${hasErr ? `<span class="err-dot" aria-hidden="true"></span>` : ""}
+                    <input type="text" class="cell-input${hasErr ? " is-missing" : ""}" data-row-idx="${rec.rowIndex - 1}" data-field-key="${f.key}" value="${escapeHtml(c.value)}" aria-label="${escapeHtml(f[lang])} row ${rec.rowIndex}" />
+                  </div>
+                  ${diffHtml}
+                </div>
+              </td>`;
+          }).join("");
+
+          const statusHtml = rec.issues.length === 0
+            ? `<span class="status-ok">${escapeHtml(d.statusOk)}</span>`
+            : `<div class="status-issues">${rec.issues.map((i) => `<span class="issue-tag${i.type.startsWith("dup") ? " dup" : ""}"><span class="err-dot" aria-hidden="true"></span>${escapeHtml(issueText(i))}</span>`).join("")}</div>`;
+          return `<tr data-row-idx="${rec.rowIndex - 1}"><td class="cell-row-num">${String(rec.rowIndex).padStart(2, "0")}</td>${cells}<td class="status-col">${statusHtml}</td></tr>`;
+        }).join("");
+
+        $("qaBody").querySelectorAll(".cell-input").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const rIdx = parseInt(inp.getAttribute("data-row-idx"), 10);
+            const fKey = inp.getAttribute("data-field-key");
+            const rec = records[rIdx];
+            if (!rec) return;
+            rec.fields[fKey].value = inp.value;
+            rec.fields[fKey].manualOverride = true;
+            rec.fields[fKey].changed = false;
+            runQA(false);
+            renderKPIs();
+            renderTabs();
+            renderTable();
+          });
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") { e.preventDefault(); inp.blur(); }
+          });
+        });
+      }
+
+      function triggerFlash(el) {
+        el.classList.remove("flash-in");
+        void el.offsetWidth;
+        el.classList.add("flash-in");
+      }
+
+      function renderDashboard(flash) {
+        const d = I18N[lang];
+        $("resultsSection").classList.remove("is-hidden");
+        $("mappingToggleRow").classList.remove("is-hidden");
+        $("clearBtn").classList.remove("is-hidden");
+        $("modeBeforeBtn").classList.toggle("is-active", viewMode === "before");
+        $("modeAfterBtn").classList.toggle("is-active", viewMode === "after");
+        $("baCaption").textContent = viewMode === "before" ? d.baBeforeCap : d.baAfterCap;
+        renderMapping();
+        renderKPIs();
+        renderTabs();
+        renderTable();
+        if (flash) triggerFlash($("resultsSection"));
+      }
+
+      function renderStatus() {
+        const d = I18N[lang];
+        const status = $("inputStatus");
+        status.classList.remove("status-error");
+        if (!records.length) { status.textContent = ""; return; }
+        if (sourceType === "virtual") {
+          const names = VIRTUAL_PACKS.filter((p) => loadedPackIds.has(p.id)).map((p) => p.name).join(" / ");
+          status.textContent = d.statusLoaded(names, rawRows.length);
+        } else {
+          status.textContent = d.statusCustom(customFileName, rawRows.length) + (autoExpandedNote ? d.statusAutoExpand : "");
+        }
+      }
+
+      function renderStaticI18n() {
+        const d = I18N[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        $("btnZh").classList.toggle("is-active", lang === "zh");
+        $("btnEn").classList.toggle("is-active", lang === "en");
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (typeof d[k] === "string") el.textContent = d[k];
+        });
+      }
+
+      function renderAll(flash) {
+        renderStaticI18n();
+        renderVirtualCards();
+        renderStatus();
+        if (records.length) renderDashboard(flash);
+      }
+
+      // ----- Exports -----
+      function csvEscape(v) {
+        const s = String(v === null || v === undefined ? "" : v);
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      function downloadCsv(filename, rows) {
+        const csv = "\uFEFF" + rows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportCleanCsv() {
+        if (!records.length) return;
+        downloadCsv("catalog-clean-listing.csv", [FIELDS.map((f) => f[lang])].concat(
+          records.map((r) => FIELDS.map((f) => r.fields[f.key].value))
+        ));
+      }
+      function exportIssuesCsv() {
+        const d = I18N[lang];
+        const flagged = records.filter((r) => r.hasError);
+        if (!flagged.length) return;
+        downloadCsv("catalog-qa-issues.csv", [FIELDS.map((f) => f[lang]).concat([d.csvIssueCol])].concat(
+          flagged.map((r) => FIELDS.map((f) => r.fields[f.key].value).concat([r.issues.map(issueText).join("；")]))
+        ));
+      }
+      function copyGalleryFollowup() {
+        const d = I18N[lang];
+        const flagged = records.filter((r) => r.hasError);
+        const fb = $("copyFeedback");
+        if (!flagged.length) {
+          fb.textContent = d.noIssuesToCopy;
+          fb.classList.add("is-visible");
+          window.setTimeout(() => fb.classList.remove("is-visible"), 2200);
+          return;
+        }
+        const grouped = {};
+        flagged.forEach((r) => {
+          const g = r.fields.gallery.value || (lang === "zh" ? "未注明画廊" : "Unspecified Gallery");
+          if (!grouped[g]) grouped[g] = [];
+          grouped[g].push(`- ${r.fields.lot_id.value || "#" + r.rowIndex} ${r.fields.lot_title.value || (lang === "zh" ? "未命名" : "Untitled")}: ${r.issues.map(issueText).join(" / ")}`);
+        });
+        const text = d.followupHeader + "\n\n" + Object.entries(grouped).map(([g, ls]) => `${g}\n${ls.join("\n")}`).join("\n\n");
+        const showOk = () => {
+          fb.textContent = d.copiedOk;
+          fb.classList.add("is-visible");
+          window.setTimeout(() => fb.classList.remove("is-visible"), 2400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showOk).catch(() => fallbackCopy(text, showOk));
+        } else fallbackCopy(text, showOk);
+      }
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); cb(); } catch (e) {}
+        ta.remove();
+      }
+
+      // ----- Custom File Handling -----
+      function loadSheetJS() {
+        return new Promise((resolve, reject) => {
+          if (window.XLSX) return resolve(window.XLSX);
+          const sc = document.createElement("script");
+          sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+          sc.async = true;
+          sc.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("XLSX missing"));
+          sc.onerror = () => reject(new Error("CDN failed"));
+          document.head.appendChild(sc);
+        });
+      }
+
+      function applyCustomDataset(headers, rows, filename) {
+        rawHeaders = headers.map((h) => String(h || ""));
+        rawRows = rows;
+        loadedPackIds.clear();
+        sourceType = "custom";
+        customFileName = filename;
+        const { map, matched } = autoMapColumns(rawHeaders);
+        colMap = map;
+        autoExpandedNote = matched < 5;
+        mappingOpen = autoExpandedNote; // Auto-expand ONLY on low confidence
+        viewMode = "after";
+        activeFilter = "all";
+        buildRecords();
+        renderAll(true);
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const d = I18N[lang];
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        const status = $("inputStatus");
+        status.classList.remove("status-error");
+        if (ext === "xlsx" || ext === "xls") {
+          status.textContent = d.xlsxLoading;
+          loadSheetJS().then((XLSX) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+                const matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" })
+                  .filter((r) => r.some((c) => String(c).trim() !== ""));
+                if (matrix.length < 2) throw new Error("Empty sheet");
+                applyCustomDataset(matrix[0], matrix.slice(1), file.name);
+              } catch (err) {
+                status.textContent = d.parseError;
+                status.classList.add("status-error");
+              }
+            };
+            reader.readAsArrayBuffer(file);
+          }).catch(() => {
+            status.textContent = d.xlsxError;
+            status.classList.add("status-error");
+          });
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const matrix = parseDelimited(String(ev.target.result || ""));
+            if (matrix.length < 2) { status.textContent = d.parseError; status.classList.add("status-error"); return; }
+            applyCustomDataset(matrix[0], matrix.slice(1), file.name);
+          } catch (err) {
+            status.textContent = d.parseError;
+            status.classList.add("status-error");
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      // ----- Event Bindings -----
+      $("btnZh").addEventListener("click", () => { lang = "zh"; renderAll(false); });
+      $("btnEn").addEventListener("click", () => { lang = "en"; renderAll(false); });
+      $("loadAllBtn").addEventListener("click", (e) => { e.stopPropagation(); loadAllVirtualPacks(); });
+      $("clearBtn").addEventListener("click", (e) => { e.stopPropagation(); clearAll(); });
+      $("uploadCustomBtn").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
+      $("toggleMapBtn").addEventListener("click", () => { mappingOpen = !mappingOpen; renderMapping(); });
+      $("rerunBtn").addEventListener("click", () => { if (rawRows.length) { buildRecords(); renderDashboard(true); } });
+      $("modeBeforeBtn").addEventListener("click", () => { viewMode = "before"; renderDashboard(false); triggerFlash($("tableWrap")); });
+      $("modeAfterBtn").addEventListener("click", () => { viewMode = "after"; renderDashboard(false); triggerFlash($("tableWrap")); });
+      $("exportCleanBtn").addEventListener("click", exportCleanCsv);
+      $("exportIssuesBtn").addEventListener("click", exportIssuesCsv);
+      $("copyFollowupBtn").addEventListener("click", copyGalleryFollowup);
+
+      // Drop Zone handles both virtual cards AND real files
+      const dz = $("dropZone");
+      dz.addEventListener("click", () => loadAllVirtualPacks());
+      dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); loadAllVirtualPacks(); } });
+      ["dragenter", "dragover"].forEach((evt) => {
+        dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.add("is-drag"); });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        dz.addEventListener(evt, (e) => { e.preventDefault(); dz.classList.remove("is-drag"); });
+      });
+      dz.addEventListener("drop", (e) => {
+        const vdata = e.dataTransfer && e.dataTransfer.getData("text/plain");
+        if (vdata && vdata.startsWith("virtual:")) {
+          addVirtualPack(vdata.replace("virtual:", ""));
+          return;
+        }
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+
+      renderAll(false);
+    })();
+  </script>
+</body>
+</html>

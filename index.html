@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>胡心悦 — 作品档案</title>
-  <meta name="description" content="胡心悦作品档案：品牌策略、定性研究、剧本与小说。" />
+  <meta name="description" content="胡心悦作品档案：工作流工具、品牌策划、定性研究、剧本与小说。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -407,7 +407,7 @@
     }
 
     /* =========================
-       SELECTED WORKS (01–06)
+       SELECTED WORKS (01–05)
        ========================= */
     .section {
       padding: clamp(76px, 11vw, 136px) 0;
@@ -1284,13 +1284,13 @@
               <span class="mask-line"><span class="mask-inner" data-i18n="heroTitle">像做田野一样看市场。</span></span>
             </h1>
             <p class="hero-subline" id="heroSubline" data-i18n="heroSubline">
-              品牌策略 · 定性研究 · 叙事写作
+              工作流工具 · 品牌策划 · 定性研究 · 叙事写作
             </p>
           </div>
 
           <div class="elevation-caption" id="elevationCaption">
             <strong data-i18n="elevTitle">档案索引</strong>
-            <span data-i18n="elevBody">商业策略 · 定性研究 · 虚构写作</span>
+            <span data-i18n="elevBody">工作流工具 · 品牌策划 · 定性研究 · 叙事写作</span>
           </div>
         </div>
 
@@ -1314,7 +1314,7 @@
           </h2>
           <div class="track-filters" role="tablist" aria-label="Filter works">
             <button type="button" class="filter-btn is-active" data-filter="all" data-i18n="filterAll">全部</button>
-            <button type="button" class="filter-btn" data-filter="strategy" data-i18n="filterStrategy">策略与研究</button>
+            <button type="button" class="filter-btn" data-filter="strategy" data-i18n="filterStrategy">工具与流程</button>
             <button type="button" class="filter-btn" data-filter="brand" data-i18n="filterBrand">品牌创意</button>
             <button type="button" class="filter-btn" data-filter="writing" data-i18n="filterWriting">写作与学术</button>
           </div>
@@ -1413,31 +1413,59 @@
 
       /* ========================================
          1. BESPOKE ABSTRACT ARCHITECTURAL SVGs
-            (01–06, borderless, Bayer-stippled)
+            (01–05, borderless, Bayer-stippled)
          ======================================== */
       const PROJECT_SVGS = {
-        rl: `
-          <svg class="preview-svg" viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ralph Lauren market matrix diagram">
+        catalogQa: `
+          <svg viewBox="0 0 420 420" width="100%" height="100%" aria-hidden="true">
             <defs>
-              <pattern id="rlDots" width="8" height="8" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="0.9" fill="#111316" fill-opacity="0.14"/>
+              <pattern id="qaDots" width="8" height="8" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="0.85" fill="#111316" fill-opacity="0.14" />
               </pattern>
             </defs>
-            <rect width="640" height="480" fill="#E7EAEE"/>
-            <rect x="64" y="68" width="160" height="344" fill="#DCE1E6"/>
-            <rect x="240" y="68" width="160" height="344" fill="url(#rlDots)"/>
-            <rect x="416" y="68" width="160" height="344" fill="#DFE4E9"/>
-            <rect x="88" y="218" width="112" height="170" fill="#111316" fill-opacity="0.10"/>
-            <rect x="264" y="138" width="112" height="250" fill="#111316" fill-opacity="0.16"/>
-            <rect x="440" y="176" width="112" height="212" fill="#111316" fill-opacity="0.12"/>
-            <line x1="64" y1="388" x2="576" y2="388" stroke="#111316" stroke-opacity="0.24" stroke-width="1"/>
-            <line x1="64" y1="268" x2="576" y2="268" stroke="#111316" stroke-opacity="0.1" stroke-dasharray="3 5"/>
-            <line x1="64" y1="148" x2="576" y2="148" stroke="#111316" stroke-opacity="0.1" stroke-dasharray="3 5"/>
-            <circle cx="320" cy="138" r="5" fill="#D12C20"/>
-            <text x="88" y="98" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#5C646E">FY26 GLOBAL</text>
-            <text x="264" y="98" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#111316">CHINA Q4 +50%</text>
-            <text x="440" y="98" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#5C646E">FY27 Q1 +40%</text>
-          </svg>`,
+            <rect x="0" y="0" width="420" height="420" fill="#ECEEF0" />
+            <rect x="52" y="88" width="316" height="244" fill="#F5F6F7" />
+            <line x1="52" y1="126" x2="368" y2="126" stroke="#111316" stroke-width="1" stroke-opacity="0.22" />
+            <line x1="52" y1="176" x2="368" y2="176" stroke="#111316" stroke-width="1" stroke-opacity="0.09" />
+            <line x1="52" y1="226" x2="368" y2="226" stroke="#111316" stroke-width="1" stroke-opacity="0.09" />
+            <line x1="52" y1="276" x2="368" y2="276" stroke="#111316" stroke-width="1" stroke-opacity="0.09" />
+            <rect x="68" y="142" width="52" height="10" fill="#111316" fill-opacity="0.72" />
+            <rect x="136" y="142" width="104" height="10" fill="#111316" fill-opacity="0.26" />
+            <rect x="260" y="142" width="68" height="10" fill="url(#qaDots)" />
+            <rect x="68" y="192" width="52" height="10" fill="#111316" fill-opacity="0.72" />
+            <rect x="136" y="192" width="84" height="10" fill="#111316" fill-opacity="0.26" />
+            <circle cx="348" cy="197" r="4" fill="#D12C20" />
+            <rect x="68" y="242" width="52" height="10" fill="#111316" fill-opacity="0.72" />
+            <rect x="136" y="242" width="128" height="10" fill="#111316" fill-opacity="0.26" />
+            <rect x="68" y="292" width="52" height="10" fill="#111316" fill-opacity="0.45" />
+            <rect x="136" y="292" width="96" height="10" fill="#111316" fill-opacity="0.18" />
+            <circle cx="348" cy="297" r="4" fill="#D12C20" />
+            <text x="52" y="72" font-family="Gotham, Montserrat, sans-serif" font-size="10.5" letter-spacing="1.4" fill="#5A636E">CATALOG QA · LOCAL</text>
+            <text x="368" y="356" text-anchor="end" font-family="Gotham, Montserrat, sans-serif" font-size="10" letter-spacing="1" fill="#5A636E">8 FIELDS / 0 UPLOAD</text>
+          </svg>
+        `,
+        socialListening: `
+          <svg viewBox="0 0 420 420" width="100%" height="100%" aria-hidden="true">
+            <rect x="0" y="0" width="420" height="420" fill="#ECEEF0" />
+            <rect x="52" y="88" width="316" height="244" fill="#F5F6F7" />
+            <text x="52" y="72" font-family="Gotham, Montserrat, sans-serif" font-size="10.5" letter-spacing="1.4" fill="#5A636E">SOCIAL LISTENING · SIGNAL</text>
+            <rect x="74" y="122" width="168" height="12" fill="#121518" fill-opacity="0.82" />
+            <rect x="248" y="122" width="54" height="12" fill="#D12C20" />
+            <rect x="308" y="122" width="38" height="12" fill="#5A636E" fill-opacity="0.45" />
+            <line x1="74" y1="168" x2="346" y2="168" stroke="#111316" stroke-width="1" stroke-opacity="0.1" />
+            <rect x="74" y="186" width="192" height="9" fill="#121518" fill-opacity="0.58" />
+            <rect x="74" y="203" width="128" height="7" fill="#121518" fill-opacity="0.18" />
+            <circle cx="338" cy="193" r="4" fill="#121518" />
+            <line x1="74" y1="226" x2="346" y2="226" stroke="#111316" stroke-width="1" stroke-opacity="0.1" />
+            <rect x="74" y="244" width="164" height="9" fill="#121518" fill-opacity="0.58" />
+            <rect x="74" y="261" width="96" height="7" fill="#121518" fill-opacity="0.18" />
+            <circle cx="338" cy="251" r="4" fill="#D12C20" />
+            <line x1="74" y1="284" x2="346" y2="284" stroke="#111316" stroke-width="1" stroke-opacity="0.1" />
+            <rect x="92" y="298" width="112" height="7" fill="#121518" fill-opacity="0.18" />
+            <circle cx="338" cy="301" r="3.5" fill="#A3ABB4" />
+            <text x="368" y="356" text-anchor="end" font-family="Gotham, Montserrat, sans-serif" font-size="10" letter-spacing="1" fill="#5A636E">4 TAGS / VERBATIM</text>
+          </svg>
+        `,
         disney: `
           <svg class="preview-svg" viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shanghai Disney dual-height concept diagram">
             <defs>
@@ -1468,24 +1496,6 @@
             <line x1="320" y1="88" x2="320" y2="392" stroke="#111316" stroke-opacity="0.12" stroke-width="0.8"/>
             <circle cx="320" cy="240" r="4.5" fill="#D12C20"/>
             <text x="116" y="420" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#5C646E">¥168–218 / ¥298–388 / ¥498–680</text>
-          </svg>`,
-        zs: `
-          <svg class="preview-svg" viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ZS migraine care cascade diagram">
-            <defs>
-              <pattern id="zsDots" width="6" height="6" patternUnits="userSpaceOnUse">
-                <circle cx="1.5" cy="1.5" r="0.8" fill="#111316" fill-opacity="0.15"/>
-              </pattern>
-            </defs>
-            <rect width="640" height="480" fill="#E7EAEE"/>
-            <rect x="76" y="108" width="112" height="284" fill="#111316" fill-opacity="0.12"/>
-            <rect x="206" y="172" width="112" height="220" fill="url(#zsDots)"/>
-            <rect x="336" y="242" width="112" height="150" fill="#111316" fill-opacity="0.16"/>
-            <rect x="466" y="346" width="98" height="46" fill="#D12C20" fill-opacity="0.85"/>
-            <line x1="76" y1="392" x2="564" y2="392" stroke="#111316" stroke-opacity="0.24" stroke-width="1"/>
-            <text x="76" y="96" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#111316">&gt;160M</text>
-            <text x="206" y="160" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#111316">77.2%</text>
-            <text x="336" y="230" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#111316">52.9%</text>
-            <text x="466" y="334" font-family="Gotham, Montserrat, sans-serif" font-size="11" fill="#D12C20">13.8%</text>
           </svg>`,
         dearMe: `
           <svg class="preview-svg" viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dear Me dual-frame fiction diagram">
@@ -1520,7 +1530,7 @@
       /* ========================================
          2. PURE ZH / EN CONTENT DICTIONARY
             (No mixed-language slash labels, no base city,
-             humanized prose, 01–06)
+             humanized prose, 01–05)
          ======================================== */
       const I18N = {
         zh: {
@@ -1531,19 +1541,19 @@
           navAbout: "关于",
           heroKicker: "作品档案 · 01—06",
           heroTitle: "像做田野一样看市场。",
-          heroSubline: "品牌策略 · 定性研究 · 叙事写作",
+          heroSubline: "工作流工具 · 品牌策划 · 定性研究 · 叙事写作",
           elevTitle: "档案索引",
-          elevBody: "商业策略 · 定性研究 · 虚构写作",
+          elevBody: "工作流工具 · 品牌策划 · 定性研究 · 叙事写作",
           scrollHint: "向下滚动",
           worksHeading: "精选作品",
           filterAll: "全部",
-          filterStrategy: "策略与研究",
+          filterStrategy: "工具与流程",
           filterBrand: "品牌创意",
           filterWriting: "写作与学术",
           expHeading: "经历与教育",
           aboutHeading: "关于与联系",
-          aboutBio1: "目前在厦门大学电影学院攻读艺术学硕士（文化研究方向），本科毕业于苏州大学唐文治书院汉语言文学专业。平时做商业策略与消费者研究，也写小说和电影剧本。",
-          aboutBio2: "对品牌定位、定性访谈、内容策划和长叙事项目感兴趣。欢迎通过邮件联系。",
+          aboutBio1: "目前在厦门大学电影学院攻读艺术学硕士（文化研究方向），本科毕业于苏州大学唐文治书院汉语言文学专业。平时搭建轻量化工作流工具、做品牌策划与定性研究，也写小说和电影剧本。",
+          aboutBio2: "关注工作流效率、品牌策划、定性访谈、内容策划与长叙事项目。欢迎通过邮件联系。",
           contactLabel: "邮箱",
           copyBtn: "复制地址",
           copiedBtn: "已复制",
@@ -1552,6 +1562,7 @@
           closeBtn: "关闭",
           openDetail: "查看详情",
           openCase: "查看完整案例",
+          openTool: "打开工具",
           openPdf: "查看原始 PDF",
           roleLabel: "角色",
           dateLabel: "时间",
@@ -1570,18 +1581,18 @@
           navAbout: "About",
           heroKicker: "Archive · 01—06",
           heroTitle: "Reading markets like field notes.",
-          heroSubline: "Brand Strategy · Qualitative Research · Writing",
+          heroSubline: "Workflow Tools · Brand Planning · Qualitative Research · Narrative Writing",
           elevTitle: "Archive Index",
-          elevBody: "Strategy · Research · Writing",
+          elevBody: "Workflow · Brand · Research · Writing",
           scrollHint: "Scroll",
           worksHeading: "Selected Work",
           filterAll: "All",
-          filterStrategy: "Strategy & Research",
+          filterStrategy: "Tools & Workflow",
           filterBrand: "Brand Concepts",
           filterWriting: "Writing & Research",
           expHeading: "Experience & Education",
           aboutHeading: "About & Contact",
-          aboutBio1: "I am an M.A. candidate in Arts (Cultural Studies) at Xiamen University School of Film, after completing a B.A. in Chinese Language and Literature at Soochow University. I work across brand strategy, qualitative consumer research, screenwriting, and fiction.",
+          aboutBio1: "I am an M.A. candidate in Arts (Cultural Studies) at Xiamen University School of Film, after completing a B.A. in Chinese Language and Literature at Soochow University. I build lightweight workflow tools, work on brand planning and qualitative research, and write screenplays and fiction.",
           aboutBio2: "I am open to roles in strategy, consumer insights, editorial planning, and narrative development. Email is the best way to reach me.",
           contactLabel: "Email",
           copyBtn: "Copy email",
@@ -1591,6 +1602,7 @@
           closeBtn: "Close",
           openDetail: "Read notes",
           openCase: "Read full case study",
+          openTool: "Open Tool",
           openPdf: "Original PDF",
           roleLabel: "Role",
           dateLabel: "Date",
@@ -1605,51 +1617,94 @@
 
       const WORKS = [
         {
-          id: "rl",
+          id: "catalogQa",
           index: "01",
           track: "strategy",
-          date: "2026.10",
-          svg: "rl",
-          caseUrl: "./ralph-lauren.html",
-          pdfUrl: "https://drive.google.com/file/d/1iFbXOeNn4spJY6Kka6dtysDd581xj6Jw/view?usp=drivesdk",
+          date: "2026.12",
+          svg: "catalogQa",
+          caseUrl: "./catalog-qa.html",
+          isTool: true,
           zh: {
-            title: "Ralph Lauren 中国市场研究",
-            short: "基于公开财报与微观消费样本，拆解中国市场增长与三类客群。",
-            type: "市场情报",
-            role: "独立策划",
-            desc: "整理 FY26 与 FY27 Q1 公开财务表现，对照 Polo 基础款价格带（¥1,500–2,500），把中国市场的核心购买人群归纳为三类消费画像，说明增长来源和女装手袋线的机会。",
+            title: "表格清洗台",
+            short: "围绕多画廊 / 多供应商资料汇集场景设计的轻量化工具：统一字段格式、拦截缺失与重复条目，并一键生成跟进清单。",
+            type: "效率实践",
+            role: "工作流工具",
+            desc: "针对多来源资料收集与上架前核校中的重复劳动，抽象出一套轻量工作流工具：自动对齐不同来源表头、统一价格与尺寸格式、标出缺失与疑似重复条目，并一键输出规范上架表与画廊跟进清单。",
             metrics: [
-              { val: ">$8.1B", lbl: "FY26 全球净营收" },
-              { val: ">+50%", lbl: "中国区 Q4 FY26" },
-              { val: "~+40%", lbl: "中国区 Q1 FY27" }
+              { val: "8 项", lbl: "标准核校字段" },
+              { val: "自动清洗", lbl: "价格 / 尺寸 / 空格" },
+              { val: "3 类", lbl: "一键导出" }
             ],
             points: [
-              "FY26 全球净营收超过 81 亿美元，报告口径增长 15%，恒定汇率口径增长 12%。",
-              "亚洲市场增长 23% 至 21 亿美元，中国区女装与手袋增速超过 20%。",
-              "按购买动机与价位敏感度划分三类样本，提出入门款向高单价品类过渡的观察。"
+              "统一对齐多家画廊或供应商提交的不一致表头，减少人工复制与字段比对。",
+              "自动规范化价格、尺寸与全角空格，并在上架前标记缺失字段与疑似重复条目。",
+              "支持一键导出规范上架表、异常核对清单及按来源分组的跟进清单。"
             ]
           },
           en: {
-            title: "Ralph Lauren China Market Case",
-            short: "Public earnings review paired with consumer sample profiling for China growth.",
-            type: "Market Intelligence",
-            role: "Independent Project",
-            desc: "Breaks down FY26 and Q1 FY27 reported growth alongside core Polo pricing (¥1,500–2,500). Groups Chinese buyers into three cohorts to examine where womenswear and handbag expansion comes from.",
+            title: "Sheet Cleaner",
+            short: "Lightweight workflow tool for multi-gallery and multi-vendor intake: standardizes formats, catches missing or duplicate entries, and generates follow-up checklists.",
+            type: "Process Design",
+            role: "Workflow Tool",
+            desc: "Built to streamline repetitive pre-listing QA across multiple galleries and vendors. Aligns inconsistent headers, standardizes prices and dimensions, flags missing fields and duplicates before launch, and outputs clean listing tables alongside grouped follow-up checklists.",
             metrics: [
-              { val: ">$8.1B", lbl: "FY26 Net Revenue" },
-              { val: ">+50%", lbl: "China Q4 FY26" },
-              { val: "~+40%", lbl: "China Q1 FY27" }
+              { val: "8 Fields", lbl: "Standard Schema" },
+              { val: "Auto-QA", lbl: "Price / Dim / Format" },
+              { val: "3 Exports", lbl: "1-Click Output" }
             ],
             points: [
-              "FY26 net revenue exceeded $8.1B (+15% reported, +12% constant currency).",
-              "Asia grew 23% to $2.1B; China womenswear and handbags grew over 20%.",
-              "Maps three buyer cohorts around ¥1,500–2,500 entry Polo pricing and trade-up triggers."
+              "Aligns mismatched headers from multiple galleries and vendors without manual copy-paste.",
+              "Standardizes prices, dimensions, and spacing while flagging missing fields and suspected duplicates before listing.",
+              "Outputs clean listing tables, exception sheets, and grouped vendor follow-up checklists in one click."
+            ]
+          }
+        },
+        {
+          id: "socialListening",
+          index: "02",
+          track: "strategy",
+          date: "2026.12",
+          svg: "socialListening",
+          caseUrl: "./social-listening.html",
+          isTool: true,
+          zh: {
+            title: "评论洞察台",
+            short: "从嵌套评论流中剥离 @好友 与玩梗噪点，区分需求缺口、抵触雷区与人群分化，一键导出面向品牌与销售团队的洞察摘要。",
+            type: "商业洞察",
+            role: "研究工具",
+            desc: "针对品牌与营销复盘中评论区噪音高、情绪难量化的问题，基于已脱敏的真实小红书讨论样本构建信号归因台：自动剔除 @好友 与纯附和伪热度，识别高赞需求缺口与抵触雷区，并支持人工改判与一键导出归因矩阵。",
+            metrics: [
+              { val: "20 条", lbl: "脱敏真实原声" },
+              { val: "4 类", lbl: "商业信号标签" },
+              { val: "2 项", lbl: "摘要 / CSV 导出" }
+            ],
+            points: [
+              "剥离主评与楼中楼中的 @好友、缩写附和等噪点，先还原真实有效声量再做复盘。",
+              "将评论归入需求缺口、抵触雷区、人群分化与无效噪点，对应选题切口与风控边界。",
+              "支持手动点击改判并实时重算占比，一键复制洞察摘要或导出归因矩阵 CSV。"
+            ]
+          },
+          en: {
+            title: "Comment Insights",
+            short: "Filters @mentions and slang noise out of nested comment threads, separates unmet needs from objection risks, and exports structured insight briefs for brand and sales teams.",
+            type: "Commercial Insight",
+            role: "Research Tool",
+            desc: "Built to solve high noise-to-signal ratios in social listening: processes anonymized verbatim Xiaohongshu threads to filter out @mentions and filler nods, separates unmet needs from objection risks and audience segments, supports manual overrides, and exports structured summaries and CSV matrices.",
+            metrics: [
+              { val: "20 Items", lbl: "Verbatim Samples" },
+              { val: "4 Tags", lbl: "Commercial Signals" },
+              { val: "2 Exports", lbl: "Brief / CSV" }
+            ],
+            points: [
+              "Filters @mentions and filler replies from nested threads before sizing true effective voice.",
+              "Classifies feedback into Unmet Need, Objection Risk, Segmentation, and Noise for copy and sales alignment.",
+              "Supports one-click manual overrides with live recalculation, brief copy, and CSV matrix export."
             ]
           }
         },
         {
           id: "disney",
-          index: "02",
+          index: "03",
           track: "brand",
           date: "2026.08",
           svg: "disney",
@@ -1692,7 +1747,7 @@
         },
         {
           id: "beaubourg",
-          index: "03",
+          index: "04",
           track: "brand",
           date: "2026.06",
           svg: "beaubourg",
@@ -1730,49 +1785,6 @@
               "Pricing spans ¥168–¥218, ¥298–¥388, and ¥498–¥680.",
               "Built around realistic 200–500 unit pilot minimum order quantities.",
               "Maps product selection, sampling, shoot direction, and release over eight weeks."
-            ]
-          }
-        },
-        {
-          id: "zs",
-          index: "04",
-          track: "strategy",
-          date: "2026.11",
-          svg: "zs",
-          caseUrl: "./zs.html",
-          pdfUrl: "https://drive.google.com/file/d/1lXGiholZtNcFC_qsgXboPMzy1_cPhlC7/view?usp=drivesdk",
-          zh: {
-            title: "ZS 定性研究案例简报",
-            short: "分析中国城市女性偏头痛诊疗断层，设计三类患者画像与 90 天试点方案。",
-            type: "定性洞察",
-            role: "独立研究",
-            desc: "整理中国超过 1.6 亿偏头痛患者的就诊与确诊数据，对比全球约 60% 与国内 13.8% 的正确诊断率差距，并提出覆盖线上分诊与随访的 90 天试点。",
-            metrics: [
-              { val: ">1.6亿", lbl: "患者规模" },
-              { val: "13.8%", lbl: "国内正确诊断率" },
-              { val: "77%", lbl: "知晓后采用率" }
-            ],
-            points: [
-              "女性门诊占比 77.2%，中位病程 8.0 年，整体就诊率 52.9%。",
-              "归纳三类患者画像：沉默高绩效者（24–35）、过度用药者（32–48）、谨慎务实者（28–42）。",
-              "90 天试点含 200 余家门诊数字化分诊、诊前三问卡及第 1 天与第 30 天回访。"
-            ]
-          },
-          en: {
-            title: "ZS Qualitative Research Brief",
-            short: "Care-gap analysis of urban Chinese women with migraine, plus three archetypes and a 90-day pilot.",
-            type: "Qualitative Insights",
-            role: "Independent Research",
-            desc: "Examines why only 13.8% of Chinese migraine patients receive a correct diagnosis compared with roughly 60% globally, and proposes a 90-day triage and follow-up pilot.",
-            metrics: [
-              { val: ">160M", lbl: "Patients in China" },
-              { val: "13.8%", lbl: "Correct Diagnosis" },
-              { val: "77%", lbl: "Adopt After Discovery" }
-            ],
-            points: [
-              "Women represent 77.2% of clinic visits, with a median 8.0-year illness duration and 52.9% consultation rate.",
-              "Defines three archetypes: Silent High-Performer (24–35), Over-Medicated Sufferer (32–48), and Cautious Pragmatist (28–42).",
-              "Outlines a 90-day pilot covering digital triage to 200+ clinics, a 3-question pre-visit card, and Day-1 and Day-30 check-ins."
             ]
           }
         },
@@ -1820,14 +1832,14 @@
           id: "nus",
           index: "06",
           track: "writing",
-          date: "2026.12",
+          date: "2026.10",
           svg: "nus",
           zh: {
             title: "NUS GSRC 2027 研究",
-            short: "基于 70 份定性话语样本的学术口头报告，将于 2027 年 2 月 21 日发表。",
+            short: "2027.02 · 新加坡国立大学（NUS）GSRC 2027 Workshop 全英文宣读（基于 70 份定性话语样本）。",
             type: "学术发表",
             role: "独立研究",
-            desc: "围绕 Z 世代话语样本展开质性编码与文本分析，入选 NUS GSRC 2027 线下场次，含 20 分钟英文报告与 10 分钟问答。",
+            desc: "围绕 Z 世代话语样本展开质性编码与文本分析，入选新加坡国立大学（NUS）GSRC 2027 Workshop 线下场次，进行 20 分钟全英文宣读与 10 分钟问答。",
             metrics: [
               { val: "70 份", lbl: "话语样本" },
               { val: "2027.02.21", lbl: "报告日期" },
@@ -1835,15 +1847,15 @@
             ],
             points: [
               "第二日线下汇报，时段为 13:30–14:00（20 分钟英文口头报告与 10 分钟问答）。",
-              "基于 70 份一线定性话语样本完成编码整理，对应约三万字研究论文。"
+              "基于 70 份一线定性话语样本完成编码整理，对应 4 万字研究论文。"
             ]
           },
           en: {
             title: "NUS GSRC 2027 Study",
-            short: "Accepted oral presentation built on 70 qualitative discourse samples, scheduled for February 21, 2027.",
+            short: "Feb 2027 · NUS GSRC 2027 Workshop (English presentation), built on 70 qualitative discourse samples.",
             type: "Academic Paper",
             role: "Independent Research",
-            desc: "Qualitative coding and discourse analysis of 70 Gen Z samples, scheduled as an in-person session at NUS GSRC 2027 (20-minute English presentation plus 10-minute Q&A).",
+            desc: "Qualitative coding and discourse analysis of 70 Gen Z samples, selected for an in-person session at the NUS GSRC 2027 Workshop (20-minute English presentation and 10-minute Q&A).",
             metrics: [
               { val: "70", lbl: "Discourse Samples" },
               { val: "Feb 21, 2027", lbl: "Presentation Date" },
@@ -1851,7 +1863,7 @@
             ],
             points: [
               "Day 2 in-person slot, 13:30–14:00 (20 min oral presentation in English, 10 min Q&A).",
-              "Draws on 70 primary qualitative discourse samples tied to a 30,000-character monograph."
+              "Draws on 70 primary qualitative discourse samples tied to a 40,000-character research thesis."
             ]
           }
         }
@@ -1862,14 +1874,14 @@
           period: "2025.09 – 2028.06",
           zh: {
             org: "厦门大学电影学院",
-            role: "艺术学硕士（文化研究方向）",
-            detail: "GPA 3.8–3.9/4.0，已完成课程学习。撰写 Greta Gerwig 相关论文，入选 NUS GSRC 2027 口头报告。",
+            role: "戏剧与影视（文化研究方向）学硕",
+            detail: "1/22，GPA 3.9/4.0。已完成课程学习，聚焦影像文化、青年话语与叙事研究。",
             tag: "教育"
           },
           en: {
             org: "Xiamen University School of Film",
-            role: "M.A. in Arts (Cultural Studies)",
-            detail: "GPA 3.8–3.9/4.0, coursework complete. Author of a Greta Gerwig paper and accepted presenter at NUS GSRC 2027.",
+            role: "M.A. in Drama & Film Studies (Cultural Studies)",
+            detail: "Ranked 1/22, GPA 3.9/4.0. Coursework complete; focused on visual culture, youth discourse, and narrative studies.",
             tag: "Education"
           }
         },
@@ -1879,28 +1891,28 @@
           zh: {
             org: "独立定性研究：Z世代的亲密关系观念演变",
             role: "独立研究者",
-            detail: "开展线下深度访谈 20 人、回收线上问卷 50 份；入选并参加新加坡国立大学（NUS）GSRC 2027 工作坊；已产出 4 万字研究论文。",
+            detail: "线上定向招募 20 位受访者（约 1h/人深访）、回收 50 份问卷，通过人工编码与 AI 辅助整理 Excel 归纳出 4 类核心话语立场并完成 4 万字论文；2027.02 新加坡国立大学（NUS）GSRC 2027 Workshop 全英文宣读，并复盘沉淀为「评论洞察台」工具。",
             tag: "研究"
           },
           en: {
             org: "Independent Qualitative Research: Changing Views on Intimacy in Gen Z",
             role: "Lead Researcher",
-            detail: "Conducted 20 in-person interviews and 50 online survey responses; selected for the NUS GSRC 2027 Workshop; completed a 40,000-character research thesis.",
+            detail: "Recruited 20 interviewees (~1h each) and collected 50 surveys; combined manual coding with AI-assisted Excel synthesis into 4 core discourse stances and a 40,000-character thesis; NUS GSRC 2027 Workshop English presentation (Feb 2027), alongside the derivative Comment Insights tool.",
             tag: "Research"
           }
         },
         {
           period: "2026.12",
           zh: {
-            org: "独立商业策略与创意案例",
+            org: "独立工具与品牌策划案例",
             role: "策划与研究",
-            detail: "完成 ZS、Ralph Lauren、上海迪士尼与 Beaubourg 四项专题作品。",
+            detail: "设计「表格清洗台」与「评论洞察台」两项轻量化工作流工具，并完成上海迪士尼与 Beaubourg 两项品牌专题策划。",
             tag: "项目"
           },
           en: {
-            org: "Independent Strategy & Creative Cases",
+            org: "Independent Tools & Brand Concept Cases",
             role: "Research & Concept",
-            detail: "Completed four case portfolios: ZS, Ralph Lauren China, Shanghai Disney Resort, and Beaubourg Editions.",
+            detail: "Designed two lightweight workflow tools (Sheet Cleaner and Comment Insights) alongside brand concept portfolios for Shanghai Disney Resort and Beaubourg Editions.",
             tag: "Projects"
           }
         },
@@ -1908,14 +1920,14 @@
           period: "2025.09 – 2026.06",
           zh: {
             org: "厦门大学学生剧组与金鸡奖志愿服务",
-            role: "制片 · 场记 · 志愿者",
-            detail: "担任剧情短片制片、喜剧短片场记，并参与金鸡奖志愿服务。",
+            role: "制片统筹 · 志愿者",
+            detail: "担任 30 人学生剧组制片统筹（拍摄 6 天、日均 8h、协调 3 处场地），并参与金鸡奖志愿服务。",
             tag: "影视"
           },
           en: {
-            org: "Xiamen University Student Crews & Golden Rooster Festival",
-            role: "Producer · Script Supervisor · Volunteer",
-            detail: "Produced a narrative short, supervised continuity on a comedy short, and volunteered at the Golden Rooster Film Festival.",
+            org: "Xiamen University Student Crew & Golden Rooster Festival",
+            role: "Production Coordinator · Volunteer",
+            detail: "Coordinated a 30-person student film crew across 6 shooting days (~8h/day) and 3 locations, and volunteered at the Golden Rooster Film Festival.",
             tag: "Film"
           }
         },
@@ -1924,44 +1936,44 @@
           period: "2024.07 – 2024.10",
           zh: {
             org: "上海一条网络科技有限公司",
-            role: "艺术拍卖实习生",
-            detail: "用 Excel 整理拍品估值对标，撰写常玉专场文案。触达提升 25%，咨询量提升 30%，成交率超过 85%。",
+            role: "艺术品拍卖实习生",
+            detail: "参与 2024 现当代艺术线下拍卖会筹备，覆盖百余件拍品三大品类及常玉重点作品；对接 10 余家画廊更新资料，完成「一条同步拍」小程序图文上架，并复盘沉淀为「表格清洗台」工具。",
             tag: "实习"
           },
           en: {
             org: "Yitiao",
             role: "Art Auction Intern",
-            detail: "Built Excel valuation benchmarks and wrote editorial copy for Sanyu auctions. Reach rose 25%, inquiries rose 30%, and sell-through exceeded 85%.",
+            detail: "Supported the 2024 Modern & Contemporary Art offline auction covering 100+ lots across three categories including key Sanyu works; coordinated 10+ galleries for catalog updates and Yitiao mini-program listings, later distilled into the Sheet Cleaner tool.",
             tag: "Internship"
           }
         },
         {
           period: "2023.09 – 2024.07",
           zh: {
-            org: "苏州大学海外交流协会",
-            role: "外联部部长",
-            detail: "带领 20 人双语团队，协调执行 10 余场校园与对外交流项目。",
+            org: "苏州大学国际交流协会（SICA）",
+            role: "部长",
+            detail: "带领约 20 人团队，筹办第六届国际周「在苏大遇见世界」（覆盖约 20 国）、4 期城市漫游及 1 场部内电影放映。",
             tag: "组织"
           },
           en: {
-            org: "Soochow University Overseas Exchange Association",
-            role: "Head of Foreign Affairs",
-            detail: "Led a 20-person bilingual team across more than 10 exchange programs.",
+            org: "Soochow University International Communication Association (SICA)",
+            role: "Department Head",
+            detail: "Led a ~20-person team for the 6th International Week (covering ~20 countries), 4 city-walk sessions, and 1 internal film screening.",
             tag: "Leadership"
           }
         },
         {
-          period: "2021.09 – 2025.07",
+          period: "2021.09 – 2025.06",
           zh: {
             org: "苏州大学唐文治书院",
             role: "汉语言文学学士",
-            detail: "GPA 3.8–3.9/4.0。",
+            detail: "1/34，GPA 3.9/4.0；校级一等奖学金、优秀学生干部。",
             tag: "教育"
           },
           en: {
             org: "Tang Wenzhi College, Soochow University",
             role: "B.A. in Chinese Language and Literature",
-            detail: "GPA 3.8–3.9/4.0.",
+            detail: "Ranked 1/34, GPA 3.9/4.0; First-Class University Scholarship and Outstanding Student Leader.",
             tag: "Education"
           }
         }
@@ -1971,29 +1983,29 @@
         zh: [
           {
             label: "语言",
-            text: "中文母语，CET-6 619 分。曾获韩素音国际翻译大赛国家级优秀奖、全国大学生英语竞赛（NECCS）一等奖。"
+            text: "中文母语，CET-6 619；韩素音国际翻译大赛全国优秀奖。"
           },
           {
-            label: "研究与工具",
-            text: "Excel、PPT、Keynote、Word 与 AI 辅助研究工作流，SQL 学习中。"
+            label: "技能与工具",
+            text: "AI 工作流搭建（Vibe Coding 与 Agent 调用）、Excel 定性编码整理、演示与文档排版。"
           },
           {
-            label: "观看与写作",
-            text: "长期维护观影记录（900 余部），持续进行电影评论、小说与剧本写作。"
+            label: "兴趣与创作",
+            text: "纪实与空间摄影、电影评论、小说与剧本写作。"
           }
         ],
         en: [
           {
             label: "Languages",
-            text: "Mandarin (native), English (CET-6 619). National Excellence Award at Han Suyin Translation Competition; First Prize in NECCS."
+            text: "Mandarin (native), English (CET-6 619); National Excellence Award, Han Suyin International Translation Competition."
           },
           {
-            label: "Tools",
-            text: "Excel, PowerPoint, Keynote, Word, AI-assisted research workflows, and SQL (in progress)."
+            label: "Tools & Workflow",
+            text: "AI workflow building (Vibe Coding & Agent orchestration), Excel qualitative coding, presentation and editorial layout."
           },
           {
-            label: "Archive Habit",
-            text: "900+ film logs alongside ongoing criticism, fiction, and screenplay drafts."
+            label: "Practice",
+            text: "Documentary & spatial photography, film criticism, fiction, and screenwriting."
           }
         ]
       };
@@ -2003,7 +2015,7 @@
          ======================================== */
       let lang = "zh";
       let activeFilter = "all";
-      let activeWorkId = "rl";
+      let activeWorkId = "catalogQa";
       let drawerWorkId = null;
 
       const worksListEl = document.getElementById("worksList");
@@ -2123,7 +2135,7 @@
 
           let actionsHtml = "";
           if (w.caseUrl) {
-            actionsHtml += `<a class="btn-primary" href="${w.caseUrl}">${dict.openCase} →</a>`;
+            actionsHtml += `<a class="btn-primary" href="${w.caseUrl}">${w.isTool ? dict.openTool : dict.openCase} →</a>`;
           } else {
             actionsHtml += `<button type="button" class="btn-primary" id="previewDetailBtn">${dict.openDetail}</button>`;
             if (w.pdfUrl) {
@@ -2275,7 +2287,7 @@
 
         let actionsHtml = "";
         if (w.caseUrl) {
-          actionsHtml += `<a class="btn-primary" href="${w.caseUrl}">${dict.openCase} →</a>`;
+          actionsHtml += `<a class="btn-primary" href="${w.caseUrl}">${w.isTool ? dict.openTool : dict.openCase} →</a>`;
         } else if (w.pdfUrl) {
           actionsHtml += `<a class="btn-primary" href="${w.pdfUrl}" target="_blank" rel="noopener noreferrer">${dict.openPdf} ↗</a>`;
         }
